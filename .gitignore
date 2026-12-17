@@ -1,0 +1,66 @@
+# IDE / build
+.vs/
+.idea/
+.vscode/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+TestResults/
+coverage/
+node_modules/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# Secrets / local config
+.env
+.env.*
+!.env.example
+*.local.json
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
+# Runtime data and private evidence
+/runtime/**
+!/runtime/README.md
+!/runtime/**/
+!/runtime/**/.gitkeep
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm
+*.log
+# Voice weights and indexes (metadata only in Git)
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.onnx.data
+*.index
+*.gguf
+*.tflite
+*.h5
+# Generated output
+/artifacts/**
+!/artifacts/README.md
+!/artifacts/**/
+!/artifacts/**/.gitkeep
+*.exe
+*.msi
+*.zip
+*.7z
+*.dmp
+.DS_Store
+Thumbs.db

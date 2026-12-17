@@ -1,0 +1,24 @@
+# Estrategia de pruebas
+
+No se han ejecutado pruebas funcionales: aún no existe implementación.
+
+## Capas
+- Unitarias: reglas, normalización, prioridades, deduplicación, validaciones, plantillas y migraciones.
+- Contratos: compatibilidad de mensajes entre .NET, Node y Python, campos faltantes, eventos desconocidos, versiones incompatibles.
+- Integración: simulador -> reglas -> TTS -> audio; fallo del proceso, reconexión y cancelación; salida de audio ausente.
+- Rendimiento: medir recepción, espera en cola, generación, inicio de reproducción y duración; CPU, RAM, GPU, VRAM y FPS con/sin bot.
+- Manuales: LIVE real con el propietario, prueba de voces y dispositivo de salida en TikTok LIVE Studio; interrupciones, cambios de ajustes, reinicio y recuperación.
+- Seguridad: entradas malformadas, modelos inválidos, logs sin secretos, rutas y datos locales.
+
+## Objetivos provisionales
+- Generación de un comentario corto: TTS normal < 500 ms; TTS + RVC < 1 s, con modelo precargado. Medir p50/p95/p99 y distinguir síntesis de espera en cola. No garantizar estas cifras.
+- Pérdida de FPS en modo gaming: objetivo < 5%, bajo escenario comparable y documentado.
+- Prueba de resistencia final: mínimo 8 h como objetivo; 24 h si es viable.
+- Cola acotada, respuesta de parada inmediata como objetivo, UI fluida y sin solapamiento accidental.
+- Registrar el número de eventos recibidos, admitidos, leídos, descartados y motivos. No confundir eventos recibidos con todos los que genera TikTok.
+
+## Escenarios mínimos de eventos
+Lectura habilitada/deshabilitada; agradecimientos habilitados/deshabilitados; saludos habilitados/deshabilitados; racha de regalos; múltiples eventos simultáneos; repetición; reconexión; cola llena; texto largo; usuario bloqueado; cambio de voz; motor caído. Usar datos ficticios en fixtures y pruebas.
+
+## Evidencia por fase
+Registrar versión/commit, entorno, comandos, datos de entrada, resultados esperados/observados, métricas y estado PASS / FAIL / BLOCKED / NOT RUN. Guardar informes sanitizados en `docs/test-reports/`; no subir logs privados ni datos de espectadores. Las pruebas simuladas no sustituyen la prueba real de LIVE.
