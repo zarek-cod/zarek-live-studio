@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <OutputType>WinExe</OutputType>
+        <UseWPF>true</UseWPF>
+        <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../Zarek.Live.Core/Zarek.Live.Core.csproj" />
+        <ProjectReference Include="../Zarek.Live.Infrastructure/Zarek.Live.Infrastructure.csproj" />
+    </ItemGroup>
+</Project>
