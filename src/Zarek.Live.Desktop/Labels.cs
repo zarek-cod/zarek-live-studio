@@ -25,7 +25,31 @@ internal static class Labels
         FaultCode.RateLimit => "Límite de solicitudes. Espera antes de conectar.",
         FaultCode.ProcessExited => "Proceso Node cerrado o no disponible",
         FaultCode.Timeout => "Tiempo de espera agotado",
-        _ => "Mensaje IPC incompatible"
+        FaultCode.Protocol => "Mensaje IPC incompatible",
+        FaultCode.Dns => "No se pudo resolver el nombre del servidor",
+        FaultCode.Tls => "No se pudo establecer una conexión cifrada",
+        FaultCode.WebSocket => "Falló la conexión WebSocket",
+        FaultCode.Http => "El servicio devolvió un error HTTP",
+        FaultCode.Unavailable => "Servicio temporalmente indisponible",
+        FaultCode.Incompatible => "El conector recibió una respuesta incompatible",
+        FaultCode.Dependency => "Dependencia del conector ausente o incompatible",
+        FaultCode.Internal => "Error interno del conector",
+        FaultCode.Restricted => "LIVE privado o restringido",
+        _ => "El conector encontró un error desconocido"
+    };
+
+    public static string Stage(ConnectionStage stage) => stage switch
+    {
+        ConnectionStage.ValidateUser => "Validación del usuario",
+        ConnectionStage.ResolveProfile => "Resolución del perfil",
+        ConnectionStage.CheckLive => "Comprobación del estado LIVE",
+        ConnectionStage.ResolveRoom => "Resolución de la sala",
+        ConnectionStage.PrepareConnection => "Preparación de la conexión",
+        ConnectionStage.WebSocket => "Negociación WebSocket",
+        ConnectionStage.FirstMessage => "Recepción del primer mensaje",
+        ConnectionStage.NormalizeEvents => "Normalización de eventos",
+        ConnectionStage.Established => "Conexión establecida",
+        _ => "En espera"
     };
 
     public static string Type(EventType type) => type switch

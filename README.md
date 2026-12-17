@@ -2,7 +2,7 @@
 
 Lector de comentarios y eventos de TikTok LIVE para Windows. Proyecto local, modular y orientado a baja latencia. La síntesis de voz debe poder funcionar sin cuotas de caracteres ni servicios de pago obligatorios.
 
-**Estado:** Fase 02 en vista previa `0.2.0-preview`. Biblioteca de voces locales, prueba en español, reproducción y exportación WAV. La Fase 01 está aprobada y etiquetada como `v0.1.0`.
+**Estado:** Fase 02 en vista previa `0.2.1-preview`, con diagnóstico de conexión ampliado. Biblioteca de voces locales, prueba en español, reproducción y exportación WAV. [Informe del hotfix](docs/test-reports/phase-02-connection-hotfix.md)
 
 ## Alcance
 - Conexión a TikTok LIVE mediante un conector compatible y autorizado, con reconexión y diagnóstico.
@@ -16,7 +16,7 @@ Fuera de alcance: overlays, avatares, minijuegos, chatbot conversacional, otras 
 
 ## Primeros pasos
 
-En Windows 11 x64 instala .NET 10 Desktop Runtime, Python 3.12 x64 y Node 26 LTS x64. Ejecuta `scripts/prepare-voice.ps1` para preparar los modelos. Abre `artifacts/builds/0.2.0-preview/Zarek.Live.Desktop.exe` y selecciona **Biblioteca de voces**. [Guía rápida](docs/user-guide/phase-02-quickstart.md)
+En Windows 11 x64 instala .NET 10 Desktop Runtime, Python 3.12 x64 y Node 26 LTS x64. Ejecuta `scripts/prepare-voice.ps1` para preparar los modelos. Abre `artifacts/builds/0.2.1-preview/Zarek.Live.Desktop.exe` y selecciona **Biblioteca de voces**. [Guía rápida](docs/user-guide/phase-02-quickstart.md)
 
 ## Documentación
 - `docs/ARCHITECTURE.md`: componentes, límites, contratos y seguridad.

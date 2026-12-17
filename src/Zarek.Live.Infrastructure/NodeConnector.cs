@@ -11,7 +11,7 @@ public sealed class NodeConnector(string script, DiagnosticLog? log = null) : IC
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!File.Exists(script) || FindNode() is not { } node)
-            throw new ConnectorException(FaultCode.ProcessExited);
+            throw new ConnectorException(FaultCode.Dependency);
 
         var start = new ProcessStartInfo
         {
@@ -51,7 +51,7 @@ public sealed class NodeConnector(string script, DiagnosticLog? log = null) : IC
     public static string LocateScript()
     {
         var bundled = Path.Combine(AppContext.BaseDirectory, "connector", "dist", "index.js");
-        if (File.Exists(bundled))
+        if (Directory.Exists(Path.Combine(AppContext.BaseDirectory, "connector")))
             return bundled;
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
@@ -79,7 +79,7 @@ public sealed class NodeConnector(string script, DiagnosticLog? log = null) : IC
 
 internal sealed class NodeSession : IConnectorSession
 {
-    private sealed record Reply(string Id, bool Ok, string? Node, string? Code);
+    private sealed record Reply(string Id, bool Ok, string? Node, string? Code, string? ConnectorVersion);
     private sealed record Pending(string Id, TaskCompletionSource<Reply> Completion);
     private readonly Process process;
     private readonly DiagnosticLog? log;
@@ -103,13 +103,17 @@ internal sealed class NodeSession : IConnectorSession
 
     public int ProcessId { get; }
     public string NodeVersion { get; private set; } = "";
+    public string? ConnectorVersion { get; private set; }
 
     public async Task OpenAsync(ConnectRequest request, CancellationToken token)
     {
         var reply = await Send("open", request, TimeSpan.FromSeconds(10), token);
-        if (!reply.Ok || reply.Node?.StartsWith("v26.", StringComparison.Ordinal) != true)
+        if (!reply.Ok)
             throw new ConnectorException(FaultCode.Protocol);
+        if (reply.Node?.StartsWith("v26.", StringComparison.Ordinal) != true)
+            throw new ConnectorException(FaultCode.Dependency);
         NodeVersion = reply.Node;
+        ConnectorVersion = reply.ConnectorVersion;
     }
 
     public IAsyncEnumerable<ConnectorMessage> ReadAsync(CancellationToken token) => inbox.Reader.ReadAllAsync(token);
@@ -185,25 +189,21 @@ internal sealed class NodeSession : IConnectorSession
         }
     }
 
-    private void OnReply(string id, bool ok, string? node, string? code)
+    private void OnReply(string id, bool ok, string? node, string? code, string? connectorVersion)
     {
         var request = pending;
         if (request?.Id == id)
-            request.Completion.TrySetResult(new(id, ok, node, code));
+            request.Completion.TrySetResult(new(id, ok, node, code, connectorVersion));
     }
 
     private async Task ReadErrors()
     {
         try
         {
-            var last = DateTimeOffset.MinValue;
             await foreach (var line in BoundedLines.Read(process.StandardError.BaseStream, 2048, lifetime.Token))
             {
-                if (line is not null && DateTimeOffset.UtcNow - last > TimeSpan.FromSeconds(3))
-                {
-                    log?.Write("connector_reported_diagnostic");
-                    last = DateTimeOffset.UtcNow;
-                }
+                if (log is not null && line is not null && WireProtocol.DecodeStderr(line) is { } diagnostic)
+                    log.Write(diagnostic);
             }
         }
         catch (IOException) { }
@@ -237,6 +237,8 @@ internal sealed class NodeSession : IConnectorSession
         }
         finally
         {
+            try { await errors.WaitAsync(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false); }
+            catch (TimeoutException) { }
             await lifetime.CancelAsync().ConfigureAwait(false);
             await Task.WhenAll(output, errors).ConfigureAwait(false);
             process.Dispose();

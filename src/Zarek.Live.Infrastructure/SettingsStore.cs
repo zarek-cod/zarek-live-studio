@@ -77,8 +77,17 @@ public sealed class SettingsStore(string directory)
 public sealed class DiagnosticLog(string directory, string filename = "connector.log")
 {
     private static readonly object Gate = new();
+    private static readonly JsonSerializerOptions DiagnosticJson = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
 
-    public void Write(string code)
+    public void Write(string code) => Append(JsonSerializer.Serialize(new { at = DateTimeOffset.UtcNow, code }));
+
+    internal void Write(ConnectorDiagnostic diagnostic) => Append(JsonSerializer.Serialize(diagnostic, DiagnosticJson));
+
+    private void Append(string line)
     {
         lock (Gate)
         {
@@ -88,7 +97,7 @@ public sealed class DiagnosticLog(string directory, string filename = "connector
                 var path = Path.Combine(directory, filename);
                 if (new FileInfo(path) is { Exists: true, Length: >= 131072 })
                     File.Move(path, path + ".1", overwrite: true);
-                File.AppendAllText(path, JsonSerializer.Serialize(new { at = DateTimeOffset.UtcNow, code }) + "\n");
+                File.AppendAllText(path, line + "\n");
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         }

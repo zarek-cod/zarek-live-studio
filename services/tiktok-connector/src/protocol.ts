@@ -3,7 +3,16 @@ import { Ajv } from "ajv";
 
 export const maxLineBytes = 16_384;
 export type Origin = "real" | "simulated";
-export type Fault = "invalidAccount" | "offline" | "network" | "provider" | "access" | "rateLimit" | "timeout";
+export type Fault = "invalidAccount" | "offline" | "network" | "provider" | "access" | "rateLimit" | "timeout"
+  | "dns" | "tls" | "webSocket" | "http" | "unavailable" | "incompatible" | "dependency" | "internal"
+  | "unknown" | "restricted";
+export type Stage = "idle" | "validateUser" | "resolveProfile" | "checkLive" | "resolveRoom"
+  | "prepareConnection" | "webSocket" | "firstMessage" | "normalizeEvents" | "established";
+export type Diagnostic = {
+  id: string; at: string; connectorVersion: string; nodeVersion: string; stage: Stage; fault: Fault;
+  exceptionType?: string; cause?: string; httpStatus?: number; webSocketCode?: number;
+  elapsedMs: number; attempt: number; retryAfterSeconds?: number;
+};
 export type Session = { session: string; origin: Origin; username: string; attempt: number };
 export type Scenario =
   | "comment" | "gift" | "streak" | "join" | "follow" | "share" | "like" | "viewers"
@@ -30,12 +39,15 @@ type Payloads = {
 type EventBody = { [T in keyof Payloads]: { type: T; payload: Payloads[T] } }[keyof Payloads];
 export type EventDraft = EventBody & { id: string; at: string; user?: Viewer };
 export type Output =
-  | { kind: "response"; id: string; ok: boolean; node?: string; code?: "busy" | "wrongMode" | "invalidRequest" }
-  | { kind: "status"; state: "connected" | "offline" | "ended" | "disconnected" | "error"; code?: Fault; terminal?: boolean }
+  | { kind: "response"; id: string; ok: boolean; node?: string; connectorVersion?: string; code?: "busy" | "wrongMode" | "invalidRequest" }
+  | { kind: "status"; state: "connected" | "offline" | "ended" | "disconnected" | "error"; code?: Fault;
+      terminal?: boolean; retryable?: boolean; retryAfterSeconds?: number; diagnostic?: Diagnostic }
+  | { kind: "progress"; stage: Stage }
   | { kind: "event"; event: EventDraft & { v: 1; session: string; origin: Origin } };
 export type Send = (message: Output) => Promise<void>;
 
 const schema = JSON.parse(readFileSync(new URL("./ipc-v1.schema.json", import.meta.url), "utf8"));
+export const connectorVersion: string = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const ajv = new Ajv({ strict: true });
 ajv.addSchema(schema);
 const isRequest = ajv.getSchema<Request>("urn:zarek:ipc:v1#/definitions/request")!;

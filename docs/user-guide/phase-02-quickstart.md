@@ -15,7 +15,7 @@ Se descargan dependencias fijadas y modelos con tamaños y SHA-256 en el manifie
 Al abrir la carpeta del artefacto, ejecuta `.\Zarek.Live.Desktop.exe`. Desde la raíz del repositorio, ejecuta:
 
 ```powershell
-& .\artifacts\builds\0.2.0-preview\Zarek.Live.Desktop.exe
+& .\artifacts\builds\0.2.1-preview\Zarek.Live.Desktop.exe
 ```
 
 ## Escuchar y exportar
@@ -39,4 +39,10 @@ El [manual de configuración](voice-configuration.md) explica las voces, los mod
 .\scripts\publish.ps1
 ```
 
-En VS Code, usa la configuración WPF con F5 después de preparar las dependencias. La vista previa 0.1.0 sigue disponible en su carpeta original. La [guía de Fase 01](phase-01-quickstart.md) documenta el conector.
+En VS Code, usa la configuración WPF con F5 después de preparar las dependencias. Las vistas previas 0.1.0 y 0.2.0 están disponibles en sus carpetas respectivas. La [guía de Fase 01](phase-01-quickstart.md) documenta el conector.
+
+## Diagnosticar la conexión
+
+En **En directo → Diagnóstico**, **Comprobar conexión** inicia un proceso Node aislado para verificar IPC. En modo real también hace una solicitud HTTPS breve al sitio público. Para comprobar una sala concreta, usa **Conectar** con un LIVE autorizado.
+
+**Ver detalles del error** muestra la etapa y el identificador. **Copiar diagnóstico** copia los campos de soporte y **Abrir carpeta de registros** abre `%LOCALAPPDATA%\Zarek\LiveStudio`. El historial está en `connector.log` con rotación a `connector.log.1`. Si TikTok no habilita la sesión anónima, el panel lo indica en **Preparación de la conexión**. [Informe del hotfix](../test-reports/phase-02-connection-hotfix.md)

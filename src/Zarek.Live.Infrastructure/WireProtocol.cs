@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using Zarek.Live.Core;
 
 namespace Zarek.Live.Infrastructure;
@@ -17,7 +18,7 @@ internal static class WireProtocol
     public static byte[] Request(string id, string op, object args) =>
         JsonSerializer.SerializeToUtf8Bytes(new { v = 1, kind = "request", id, op, args }, Options);
 
-    public static ConnectorMessage? Decode(string line, Action<string, bool, string?, string?> response)
+    public static ConnectorMessage? Decode(string line, Action<string, bool, string?, string?, string?> response)
     {
         try
         {
@@ -31,6 +32,7 @@ internal static class WireProtocol
             {
                 "response" => OnResponse(root, response),
                 "status" => new(Status: Status(root)),
+                "progress" => new(Stage: Progress(root)),
                 "event" => new(Event: Event(root.GetProperty("event"))),
                 _ => new(Invalid: true)
             };
@@ -42,17 +44,24 @@ internal static class WireProtocol
         }
     }
 
-    private static ConnectorMessage? OnResponse(JsonElement root, Action<string, bool, string?, string?> response)
+    private static ConnectorMessage? OnResponse(JsonElement root, Action<string, bool, string?, string?, string?> response)
     {
-        Shape(root, "v", "kind", "id", "ok", "node", "code");
+        Shape(root, "v", "kind", "id", "ok", "node", "code", "connectorVersion");
         response(Guid.ParseExact(Text(root, "id", 36), "D").ToString("D"),
-            root.GetProperty("ok").GetBoolean(), OptText(root, "node", 40), OptText(root, "code", 32));
+            root.GetProperty("ok").GetBoolean(), Version(root, "node", true), OptText(root, "code", 32),
+            Version(root, "connectorVersion", false));
         return null;
+    }
+
+    private static ConnectionStage Progress(JsonElement root)
+    {
+        Shape(root, "v", "kind", "stage");
+        return EnumValue<ConnectionStage>(Text(root, "stage", 24));
     }
 
     private static ConnectorStatus Status(JsonElement root)
     {
-        Shape(root, "v", "kind", "state", "code", "terminal", "retryAfterSeconds");
+        Shape(root, "v", "kind", "state", "code", "terminal", "retryAfterSeconds", "retryable", "diagnostic");
         var state = EnumValue<LiveState>(Text(root, "state", 16));
         if (state is not (LiveState.Connected or LiveState.Offline or LiveState.Ended or LiveState.Error or LiveState.Disconnected))
             throw new JsonException();
@@ -62,7 +71,76 @@ internal static class WireProtocol
         var terminal = !root.TryGetProperty("terminal", out var term) || term.GetBoolean();
         if ((!terminal && state != LiveState.Error) || (state == LiveState.Error && code is null))
             throw new JsonException();
-        return new(state, code, terminal, retryAfter);
+        var diagnostic = root.TryGetProperty("diagnostic", out var data) ? Diagnostic(data) : null;
+        if (diagnostic is not null && diagnostic.Fault != code)
+            throw new JsonException();
+        return new(state, code, terminal, retryAfter,
+            root.TryGetProperty("retryable", out var retry) ? retry.GetBoolean() : null, diagnostic);
+    }
+
+    public static ConnectorDiagnostic? DecodeStderr(string line)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(line, new JsonDocumentOptions
+                { MaxDepth = 6, AllowDuplicateProperties = false });
+            var root = json.RootElement;
+            Shape(root, "v", "kind", "diagnostic");
+            return Number(root, "v") == 1 && Text(root, "kind", 16) == "diagnostic"
+                ? Diagnostic(root.GetProperty("diagnostic")) : null;
+        }
+        catch (Exception error) when (error is JsonException or ArgumentException or
+            KeyNotFoundException or InvalidOperationException or FormatException)
+        {
+            return null;
+        }
+    }
+
+    private static ConnectorDiagnostic Diagnostic(JsonElement root)
+    {
+        Shape(root, "id", "at", "connectorVersion", "nodeVersion", "stage", "fault", "exceptionType", "cause",
+            "httpStatus", "webSocketCode", "elapsedMs", "attempt", "retryAfterSeconds");
+        var type = OptText(root, "exceptionType", 32);
+        var cause = OptText(root, "cause", 48);
+        if (type is not (null or "UserNotFound" or "UserOffline" or "TikTokRequestError" or "SocketOpenFailed"
+            or "ReconnectFailed" or "SocketError" or "SocketOpenError" or "SocketCloseError" or "TypeError"
+            or "RangeError" or "Error" or "AbortError" or "TimeoutError" or "AggregateError" or "DependencyError"
+            or "NormalizationError"))
+            throw new JsonException();
+        if (cause is not (null or "rateLimited" or "httpDenied" or "socketPolicy" or "roomOffline"
+            or "accountNotVisible" or "sessionUnavailable" or "httpTimeout" or "httpUnavailable" or "httpFailure"
+            or "operationTimeout" or "roomResponseInvalid" or "normalizationFailed" or "dependencyLoadFailed"
+            or "socketTemporary" or "socketInterrupted" or "socketUnconfirmed" or "unclassified"
+            or "EAI_AGAIN" or "ENOTFOUND" or "ETIMEDOUT" or "UND_ERR_CONNECT_TIMEOUT" or "UND_ERR_HEADERS_TIMEOUT"
+            or "UND_ERR_BODY_TIMEOUT" or "ECONNRESET" or "ECONNREFUSED" or "ECONNABORTED" or "ENETDOWN"
+            or "ENETUNREACH" or "EHOSTUNREACH" or "EPIPE" or "UND_ERR_SOCKET" or "CERT_HAS_EXPIRED"
+            or "CERT_NOT_YET_VALID" or "DEPTH_ZERO_SELF_SIGNED_CERT" or "SELF_SIGNED_CERT_IN_CHAIN"
+            or "UNABLE_TO_VERIFY_LEAF_SIGNATURE" or "UNABLE_TO_GET_ISSUER_CERT_LOCALLY"
+            or "ERR_TLS_CERT_ALTNAME_INVALID" or "ERR_SSL_WRONG_VERSION_NUMBER" or "ERR_TLS_HANDSHAKE_TIMEOUT"
+            or "ERR_MODULE_NOT_FOUND" or "MODULE_NOT_FOUND" or "ERR_PACKAGE_PATH_NOT_EXPORTED"))
+            throw new JsonException();
+
+        return new(Guid.ParseExact(Text(root, "id", 36), "D"),
+            DateTimeOffset.ParseExact(Text(root, "at", 24), "yyyy-MM-dd'T'HH:mm:ss.fff'Z'",
+                CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal),
+            Version(root, "connectorVersion", false) ?? throw new JsonException(),
+            Version(root, "nodeVersion", true) ?? throw new JsonException(),
+            EnumValue<ConnectionStage>(Text(root, "stage", 24)), EnumValue<FaultCode>(Text(root, "fault", 24)),
+            type, cause, OptInt(root, "httpStatus", 100, 599), OptInt(root, "webSocketCode", 1000, 4999),
+            (int)Number(root, "elapsedMs", 0, int.MaxValue), (int)Number(root, "attempt", 1, 9),
+            OptInt(root, "retryAfterSeconds", 0, 86400));
+    }
+
+    private static int? OptInt(JsonElement root, string name, int minimum, int maximum) =>
+        root.TryGetProperty(name, out _) ? (int)Number(root, name, minimum, maximum) : null;
+
+    private static string? Version(JsonElement root, string name, bool runtime)
+    {
+        var value = OptText(root, name, 40);
+        var pattern = runtime ? @"\Av[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}\z" :
+            @"\A[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}(?:-preview)?\z";
+        return value is null || Regex.IsMatch(value, pattern, RegexOptions.CultureInvariant)
+            ? value : throw new JsonException();
     }
 
     private static LiveEvent Event(JsonElement item)

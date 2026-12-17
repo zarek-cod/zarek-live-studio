@@ -493,7 +493,17 @@
                     "rateLimit",
                     "processExited",
                     "timeout",
-                    "protocol"
+                    "protocol",
+                    "dns",
+                    "tls",
+                    "webSocket",
+                    "http",
+                    "unavailable",
+                    "incompatible",
+                    "dependency",
+                    "internal",
+                    "unknown",
+                    "restricted"
                   ]
                 }
               }
@@ -538,6 +548,11 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 40
+        },
+        "connectorVersion": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4}(?:-preview)?$"
         }
       }
     },
@@ -575,7 +590,17 @@
             "rateLimit",
             "processExited",
             "timeout",
-            "protocol"
+            "protocol",
+            "dns",
+            "tls",
+            "webSocket",
+            "http",
+            "unavailable",
+            "incompatible",
+            "dependency",
+            "internal",
+            "unknown",
+            "restricted"
           ]
         },
         "retryAfterSeconds": {
@@ -584,6 +609,12 @@
           "maximum": 86400
         },
         "terminal": {
+          "type": "boolean"
+        },
+        "diagnostic": {
+          "$ref": "#/definitions/diagnostic"
+        },
+        "retryable": {
           "type": "boolean"
         }
       }
@@ -624,6 +655,166 @@
           ]
         }
       }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "at",
+        "connectorVersion",
+        "nodeVersion",
+        "stage",
+        "fault",
+        "elapsedMs",
+        "attempt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 36,
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 24
+        },
+        "connectorVersion": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4}(?:-preview)?$"
+        },
+        "nodeVersion": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^v[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4}$"
+        },
+        "stage": {
+          "enum": [
+            "idle",
+            "validateUser",
+            "resolveProfile",
+            "checkLive",
+            "resolveRoom",
+            "prepareConnection",
+            "webSocket",
+            "firstMessage",
+            "normalizeEvents",
+            "established"
+          ]
+        },
+        "fault": {
+          "enum": [
+            "invalidAccount",
+            "offline",
+            "network",
+            "provider",
+            "access",
+            "rateLimit",
+            "processExited",
+            "timeout",
+            "protocol",
+            "dns",
+            "tls",
+            "webSocket",
+            "http",
+            "unavailable",
+            "incompatible",
+            "dependency",
+            "internal",
+            "unknown",
+            "restricted"
+          ]
+        },
+        "exceptionType": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Za-z]+$"
+        },
+        "cause": {
+          "type": "string",
+          "maxLength": 48,
+          "pattern": "^[A-Za-z0-9_]+$"
+        },
+        "httpStatus": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "webSocketCode": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 4999
+        },
+        "elapsedMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9
+        },
+        "retryAfterSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        }
+      }
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "kind",
+        "stage"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "progress"
+        },
+        "stage": {
+          "enum": [
+            "idle",
+            "validateUser",
+            "resolveProfile",
+            "checkLive",
+            "resolveRoom",
+            "prepareConnection",
+            "webSocket",
+            "firstMessage",
+            "normalizeEvents",
+            "established"
+          ]
+        }
+      }
+    },
+    "stderrDiagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "kind",
+        "diagnostic"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "kind": {
+          "const": "diagnostic"
+        },
+        "diagnostic": {
+          "$ref": "#/definitions/diagnostic"
+        }
+      }
     }
   },
   "oneOf": [
@@ -638,6 +829,9 @@
     },
     {
       "$ref": "#/definitions/eventMessage"
+    },
+    {
+      "$ref": "#/definitions/progress"
     }
   ]
 }

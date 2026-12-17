@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 0.2.1-preview — Hotfix de conexión
+
+- Diagnóstico de conexión por etapa con causa sanitizada, identificador, versiones, intento, duración y códigos HTTP o WebSocket disponibles.
+- Clasificación de fallos anidados de Effect y reconexión acotada para fallos transitorios confirmados.
+- El panel permite comprobar Node, IPC y HTTPS básico en modo real, consultar detalles y abrir o copiar el diagnóstico.
+- Se reprodujo una respuesta HTTP 200 de TikTok que impedía preparar la sesión anónima requerida por tiklive 0.6.0. La vista previa identifica ese caso y termina el intento.
+
 ## 0.2.0-preview — Fase 02
 
 - Biblioteca WPF con seis voces españolas, Kokoro ONNX en CPU y Piper como alternativa.

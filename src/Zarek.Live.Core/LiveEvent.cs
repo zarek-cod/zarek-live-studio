@@ -5,7 +5,11 @@ namespace Zarek.Live.Core;
 
 public enum Origin { Real, Simulated }
 public enum LiveState { Disconnected, Connecting, Connected, Offline, Reconnecting, Ended, Error }
-public enum FaultCode { InvalidAccount, Offline, Network, Provider, Access, RateLimit, ProcessExited, Timeout, Protocol }
+public enum FaultCode
+{
+    InvalidAccount, Offline, Network, Provider, Access, RateLimit, ProcessExited, Timeout, Protocol,
+    Dns, Tls, WebSocket, Http, Unavailable, Incompatible, Dependency, Internal, Unknown, Restricted
+}
 public enum EventType { Comment, Gift, Join, Follow, Share, Like, Viewers, LiveStart, LiveEnd, Connection, Error }
 
 public record Viewer(string? Handle, string? Name, string? Role);

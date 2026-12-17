@@ -2,7 +2,7 @@
 Push-Location -LiteralPath $ProjectRoot
 try {
     & (Join-Path $PSScriptRoot 'build.ps1') -Configuration Release
-    $destination = Join-Path $ProjectRoot 'artifacts/builds/0.2.0-preview'
+    $destination = Join-Path $ProjectRoot 'artifacts/builds/0.2.1-preview'
     Invoke-ZarekTool 'dotnet.exe' @('publish', 'src/Zarek.Live.Desktop', '-c', 'Release',
         '-r', 'win-x64', '--self-contained', 'false', '--no-restore', '-o', $destination)
     $connector = Join-Path $destination 'connector'

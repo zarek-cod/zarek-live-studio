@@ -14,8 +14,9 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         var directory = SettingsStore.DefaultDirectory;
         var store = new SettingsStore(directory);
-        var controller = new ConnectionController(new NodeConnector(NodeConnector.LocateScript(), new DiagnosticLog(directory)));
-        var viewModel = new DashboardViewModel(controller, store);
+        var connector = new NodeConnector(NodeConnector.LocateScript(), new DiagnosticLog(directory));
+        var controller = new ConnectionController(connector);
+        var viewModel = new DashboardViewModel(controller, store, connector);
 
         Preferences preferences;
         try

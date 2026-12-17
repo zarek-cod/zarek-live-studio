@@ -1,7 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
-import { Effect, Stream, type Layer } from "effect";
+import { Effect, Exit, Stream, type Layer } from "effect";
 import { LiveConnection, type LiveEvent, type LiveUser } from "tiklive/core";
-import { emit, log, type EventDraft, type Fault, type Send, type Session, type Viewer } from "./protocol.js";
+import { emit, type EventDraft, type Fault, type Send, type Session, type Viewer } from "./protocol.js";
+import { ConnectionTrace, failureReasons } from "./diagnostics.js";
+import { describeFailure } from "./failures.js";
 
 function clipped(value: string | undefined, max: number): string | undefined {
   return value ? value.slice(0, max).toWellFormed() : undefined;
@@ -63,26 +65,19 @@ export function normalize(event: LiveEvent, room: string): EventDraft | undefine
 }
 
 export function classify(error: unknown): Fault {
-  if (!error || typeof error !== "object") return "provider";
-  const details = error as { _tag?: string; status?: number; rateLimited?: boolean; message?: string };
-  if (details._tag === "UserOffline") return "offline";
-  if (details._tag === "UserNotFound") return "invalidAccount";
-  if (details.rateLimited || details.status === 429) return "rateLimit";
-  if (details.status === 401 || details.status === 403 || details.status === 451) return "access";
-  if (details._tag === "TikTokRequestError" && details.status === undefined) {
-    if (/timed?\s*out|timeout/i.test(details.message ?? "")) return "timeout";
-    if (/network|fetch failed|ENOTFOUND|ECONNRESET|EAI_AGAIN|ENETUNREACH/i.test(details.message ?? "")) return "network";
-  }
-  return "provider";
+  return describeFailure(error).code;
 }
 
 type ConnectionLayer = ReturnType<typeof LiveConnection.layer> extends Layer.Layer<infer Services>
   ? Layer.Layer<Services> : never;
 
 export async function runReal(session: Session, signal: AbortSignal, send: Send,
-  layer: ConnectionLayer = LiveConnection.layer()): Promise<void> {
+  layer?: ConnectionLayer): Promise<void> {
   let room = "";
   let terminal = false;
+  let sawEvent = false;
+  const trace = new ConnectionTrace(session, send);
+  await trace.move("validateUser");
   const stream = LiveConnection.connect(session.username, {
     reconnect: false, includeHistory: false, connectTimeout: "8 seconds"
   }).pipe(
@@ -91,6 +86,7 @@ export async function runReal(session: Session, signal: AbortSignal, send: Send,
       switch (message._tag) {
         case "Connected":
           room = message.roomId;
+          await trace.move("firstMessage");
           await send({ kind: "status", state: "connected" });
           if (message.room?.streamStartedAt && Number.isFinite(message.room.streamStartedAt)) {
             await emit(send, session, { id: "start:" + room, at: new Date(message.room.streamStartedAt).toISOString(),
@@ -98,28 +94,37 @@ export async function runReal(session: Session, signal: AbortSignal, send: Send,
           }
           break;
         case "Event": {
-          const event = normalize(message.event, room);
+          if (!sawEvent) await trace.move("normalizeEvents");
+          let event: EventDraft | undefined;
+          try { event = normalize(message.event, room); }
+          catch {
+            await trace.move("normalizeEvents");
+            const error = new Error("Event normalization failed");
+            error.name = "NormalizationError";
+            throw error;
+          }
           if (event) await emit(send, session, event);
+          if (!sawEvent) {
+            sawEvent = true;
+            await trace.move("established");
+          }
           break;
         }
         case "Disconnected":
           terminal = true;
           if (message.reason === "streamEnd") await send({ kind: "status", state: "ended" });
           else if (message.reason === "offline") await send({ kind: "status", state: "offline", code: "offline" });
-          else await send({ kind: "status", state: "error", code: "network" });
+          else await trace.report(undefined, "network");
           break;
       }
     })),
-    Effect.provide(layer)
+    Effect.provide(trace.layer(layer))
   );
   try {
-    await Effect.runPromise(stream, { signal });
-  } catch (error) {
+    const exit = await Effect.runPromiseExit(stream, { signal });
     if (signal.aborted || terminal) return;
-    const code = classify(error);
-    log("warning", code);
-    await send({ kind: "status", state: code === "offline" ? "offline" : "error", code });
-    return;
+    await trace.report(Exit.isFailure(exit) ? { errors: failureReasons(exit.cause) } : undefined);
+  } finally {
+    trace.close();
   }
-  if (!signal.aborted && !terminal) await send({ kind: "status", state: "error", code: "provider" });
 }
