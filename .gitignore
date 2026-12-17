@@ -50,6 +50,8 @@ secrets/
 *.safetensors
 *.onnx
 *.onnx.data
+/models/**/*.bin
+*.wav
 *.index
 *.gguf
 *.tflite

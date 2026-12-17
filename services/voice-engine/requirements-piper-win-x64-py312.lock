@@ -1,0 +1,3 @@
+# Optional external CLI, installed by the user and invoked as a separate process.
+piper-tts==1.9.2 --hash=sha256:0c89e953a9a8dd43fbac1137774607a6d8dc41364575c8ac743e17f5b1ff526c
+pathvalidate==3.3.1 --hash=sha256:5263baab691f8e1af96092fa5137ee17df5bdfbd6cff1fcac4d6ef4bc2e1735f
