@@ -1,6 +1,12 @@
 # Informe de validación — Fase 01
 
-Vista previa `0.1.0-preview`, validada localmente el 17 de diciembre de 2026. Pendientes la conexión a un LIVE autorizado y la aceptación del propietario.
+Vista previa `0.1.0-preview`, validada localmente el 17 de diciembre de 2026. El propietario confirmó la prueba con un LIVE autorizado y aprobó el avance a Fase 02.
+
+## Evidencia de LIVE aportada por el propietario
+
+El propietario informó, a partir de su captura de un TikTok LIVE público real, una conexión establecida y 14 eventos recibidos, 14 procesados y 0 descartados. La muestra incluyó 1 comentario, 1 regalo, 5 entradas, cantidad de espectadores y avance y finalización de una racha de regalo. El regalo se contabilizó una vez y el panel no mostró errores. Codex recibió el resumen del propietario y ejecutó por separado las pruebas automatizadas.
+
+Esta muestra cubre las categorías observadas. Quedan fuera de la validación real la reconexión, las sesiones prolongadas y las demás categorías. Al cerrar el PR se repitieron la restauración, la compilación Release y las 43 pruebas automatizadas con resultado PASS.
 
 ## Entorno probado
 
@@ -18,7 +24,7 @@ Windows 11 Pro x64, build 26300.10251, Intel Core Ultra 9 275HX con 24 procesado
 | Inicio, simulación y cierre del EXE publicado | `tests/manual/verify-preview.ps1` | PASS. UI Automation invocó Conectar y Generar escenario. Diagnóstico mostró 10 recibidos. La ventana cerró con código 0 y Node terminó. |
 | Rendimiento y cierre WPF | Ejecutable `Zarek.Live.Performance.exe` en Release | PASS. WPF procesó dos lotes de 10.000; conservó 1.000 filas. El cierre esperó a Node. |
 | Asesorías de dependencias | `npm audit --audit-level moderate` y `dotnet list Zarek.Live.slnx package --vulnerable --include-transitive --no-restore` | PASS. Los orígenes consultados no informaron vulnerabilidades conocidas. |
-| LIVE real autorizado | [Procedimiento manual](../user-guide/phase-01-quickstart.md#validar-con-tu-live-real) | BLOCKED. Falta un directo autorizado disponible para esta ejecución. |
+| LIVE real autorizado | Evidencia manual reportada por el propietario | PASS para la muestra descrita. Codex no repitió el LIVE. |
 | Lanzamiento desde F5 | Configuración VS Code incluida | NOT RUN. Se comprobó la tarea de compilación equivalente por PowerShell y el arranque del ejecutable. |
 
 Total de casos automáticos de las dos suites **43 PASS, 0 FAIL, 0 BLOCKED y 0 NOT RUN** en la ejecución final. Las comprobaciones de distribución, rendimiento y operación externa se listan por separado.
@@ -53,7 +59,7 @@ La medición de respuesta usa un temporizador de 16 ms con prioridad de entrada 
 
 ## Cobertura y límites operativos
 
-Se integró la normalización de comentarios, regalos y rachas, entradas, seguidores, compartidos, likes, espectadores e inicio y fin si la biblioteca entrega los datos. Los estados y errores se generan en la aplicación. En el adaptador real se verificaron con dobles HTTP y WebSocket el inicio reportado por la sala, un comentario, el fin y los resultados de cuenta no visible y fuera de LIVE. Regalos, rachas, entradas y campos opcionales se comprobaron con fixtures de normalización e IPC simulado. Las observaciones en TikTok siguen pendientes para todas las categorías.
+Se integró la normalización de comentarios, regalos y rachas, entradas, seguidores, compartidos, likes, espectadores e inicio y fin si la biblioteca entrega los datos. Los estados y errores se generan en la aplicación. En el adaptador real se verificaron con dobles HTTP y WebSocket el inicio reportado por la sala, un comentario, el fin y los resultados de cuenta no visible y fuera de LIVE. Regalos, rachas, entradas y campos opcionales se comprobaron con fixtures de normalización e IPC simulado. La muestra del propietario cubre los eventos enumerados en su evidencia.
 
 Las rachas sin identificador estable se deduplican solo al nivel del ID disponible. La recepción puede tener huecos al reconectar y el proveedor controla qué entradas, eventos y metadatos se reciben. HTTP 429 y rechazos explícitos detienen los reintentos automáticos. Las denegaciones ambiguas se muestran como error de proveedor. La detección de cambios del Webcast, el comportamiento bajo juego en paralelo y la resistencia prolongada necesitan pruebas operativas.
 
@@ -63,4 +69,4 @@ Artefacto local `artifacts/builds/0.1.0-preview/Zarek.Live.Desktop.exe` con sus 
 
 La solución incluye Core, Infrastructure y Desktop, el servicio Node, los contratos v1, los scripts PowerShell, las pruebas y la configuración VS Code. El [registro de decisiones](../decisions/0001-tiktok-connector-selection.md) compara los ocho proyectos estudiados y documenta por qué se seleccionó tiklive. La [arquitectura](../ARCHITECTURE.md) y el [inventario de dependencias](../DEPENDENCIES.md) detallan responsabilidades y licencias.
 
-La rama de revisión es `phase/01-tiktok-connector`, con el esqueleto original conservado en `main` (`f247591`). `git diff --name-status main...phase/01-tiktok-connector` enumera los archivos de la fase. La aprobación del LIVE y de la vista previa corresponde al propietario antes de etiquetar o pasar de fase. [Repositorio privado](https://github.com/zarek-cod/zarek-live-studio) · [PR 1 en borrador](https://github.com/zarek-cod/zarek-live-studio/pull/1).
+La rama de implementación fue `phase/01-tiktok-connector`. El esqueleto original está en `f247591`. El propietario autorizó la fusión y el tag `v0.1.0`. [Repositorio](https://github.com/zarek-cod/zarek-live-studio) · [PR 1](https://github.com/zarek-cod/zarek-live-studio/pull/1).

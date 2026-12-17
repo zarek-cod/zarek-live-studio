@@ -2,7 +2,7 @@
 
 Lector de comentarios y eventos de TikTok LIVE para Windows. Proyecto local, modular y orientado a baja latencia. La síntesis de voz debe poder funcionar sin cuotas de caracteres ni servicios de pago obligatorios.
 
-**Estado:** Fase 01, vista previa `0.1.0-preview`. Panel WPF, simulador local y adaptador TikTok LIVE de lectura. La revisión del propietario y una prueba con un LIVE autorizado siguen pendientes.
+**Estado:** Fase 01 aprobada por el propietario con una muestra de TikTok LIVE autorizado. Panel WPF, simulador local y adaptador TikTok LIVE de lectura.
 
 ## Alcance
 - Conexión a TikTok LIVE mediante un conector compatible y autorizado, con reconexión y diagnóstico.
