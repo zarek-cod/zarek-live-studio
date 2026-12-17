@@ -1,6 +1,6 @@
 # Control de versiones
 
-Repositorio previsto `zarek-cod/zarek-live-studio`. El propietario autorizó crear el remoto privado y publicar la rama de la Fase 01 en un PR en borrador. Consulta el [informe de la fase](test-reports/phase-01-report.md) para el estado real.
+El repositorio remoto privado contiene `main` como rama principal y la Fase 01 en un PR en borrador. [Repositorio](https://github.com/zarek-cod/zarek-live-studio) · [PR 1](https://github.com/zarek-cod/zarek-live-studio/pull/1).
 
 ## Flujo ligero
 - `main`: versiones revisadas y aprobadas.
