@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ZAREK LIVE STUDIO (WPF)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Zarek: compilar Debug",
+      "program": "${workspaceFolder}/src/Zarek.Live.Desktop/bin/Debug/net10.0-windows/Zarek.Live.Desktop.dll",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

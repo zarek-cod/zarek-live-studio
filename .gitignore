@@ -1,7 +1,9 @@
 # IDE / build
 .vs/
 .idea/
-.vscode/
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
 [Bb]in/
 [Oo]bj/
 *.user

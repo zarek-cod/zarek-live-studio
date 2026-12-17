@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
 using System.IO;
@@ -35,7 +34,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
 {
     private readonly ConnectionController controller;
     private readonly SettingsStore store;
-    private readonly EventRows rows = new();
+    private readonly ObservableCollection<EventRow> rows = new();
     private ConnectionSnapshot state = new();
     private ConnectionOptions connection = new();
     private string selectedMode = "Simulación local";
@@ -232,9 +231,12 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
         }
         Statistics[7].Update($"{(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}");
 
-        var batch = controller.Events.Take(512).Select(Labels.Row).ToList();
-        rows.Append(batch, HistoryLimit);
-        if (AutoScroll && batch.TakeLast(HistoryLimit).LastOrDefault(Matches) is { } last)
+        var batch = controller.Events.Take(320).Select(Labels.Row).TakeLast(HistoryLimit).ToList();
+        while (rows.Count + batch.Count > HistoryLimit)
+            rows.RemoveAt(0);
+        foreach (var row in batch)
+            rows.Add(row);
+        if (AutoScroll && batch.LastOrDefault(Matches) is { } last)
             ScrollRequested?.Invoke(last);
     }
 
@@ -314,27 +316,6 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     }
 
     private void Notify(string? name) => PropertyChanged?.Invoke(this, new(name));
-}
-
-internal sealed class EventRows : ObservableCollection<EventRow>
-{
-    public void Append(List<EventRow> rows, int limit)
-    {
-        if (rows.Count == 0)
-            return;
-        if (rows.Count < 12)
-        {
-            while (Count > 0 && Count + rows.Count > limit) RemoveAt(0);
-            foreach (var row in rows) Add(row);
-            return;
-        }
-
-        while (Items.Count > 0 && Items.Count + rows.Count > limit) Items.RemoveAt(0);
-        foreach (var row in rows.TakeLast(limit)) Items.Add(row);
-        OnPropertyChanged(new(nameof(Count)));
-        OnPropertyChanged(new("Item[]"));
-        OnCollectionChanged(new(NotifyCollectionChangedAction.Reset));
-    }
 }
 
 public sealed class Command(Action action, Func<bool>? condition = null) : ICommand

@@ -24,7 +24,7 @@
                             </Style>
                         </Ellipse.Style>
                     </Ellipse>
-                    <TextBlock Text="{Binding ModeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Cyan}" />
+                    <TextBlock x:Name="ModeText" Text="{Binding ModeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Cyan}" />
                     <TextBlock Text=" · " Foreground="{StaticResource Muted}" />
                     <TextBlock x:Name="ConnectionState" Text="{Binding StateLabel}" />
                 </StackPanel>
