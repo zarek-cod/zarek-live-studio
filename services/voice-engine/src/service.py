@@ -139,8 +139,8 @@ class Server:
                 result = self.voice_operation(op, args, path, temporary, stop)
         except VoiceFault as error:
             code = str(error)
-        except Exception:
-            LOG.warning("voice_operation_failed")
+        except Exception as error:
+            LOG.warning("voice_operation_failed %s win=%s", type(error).__name__, getattr(error, "winerror", None))
             code = "engine_failed"
         finally:
             if op == "synthesize":

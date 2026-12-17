@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
+        <TargetFramework>net10.0-windows</TargetFramework>
         <IsTestProject>true</IsTestProject>
         <IsPackable>false</IsPackable>
     </PropertyGroup>
@@ -10,5 +11,6 @@
         <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
         <ProjectReference Include="../src/Zarek.Live.Core/Zarek.Live.Core.csproj" />
         <ProjectReference Include="../src/Zarek.Live.Infrastructure/Zarek.Live.Infrastructure.csproj" />
+        <ProjectReference Include="../src/Zarek.Live.Audio/Zarek.Live.Audio.csproj" />
     </ItemGroup>
 </Project>
