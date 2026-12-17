@@ -14,6 +14,20 @@
 
 `package-lock.json` y `packages.lock.json` fijan versiones y huellas del árbol transitivo. Las dependencias npm de producción declararon MIT y BSD-3-Clause (`fast-uri`). El artefacto incluye los avisos de licencia provistos por los paquetes npm redistribuidos. No se añaden dependencias NuGet al ejecutable. El [ADR del conector](decisions/0001-tiktok-connector-selection.md) describe dependencia operativa y límites del modo real.
 
+## Versiones verificadas para la Fase 02
+
+| Dependencia | Versión | Uso y licencia |
+|---|---|---|
+| [CPython para Windows](https://www.python.org/downloads/windows/) | 3.12.10 x64 | PSF. Entorno local separado. |
+| [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) | 0.6.1 | MIT. Modelo [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) Apache-2.0. |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | 1.32.0 CPU | MIT. Wheel Windows x64. DirectML 1.24.4 fue un ensayo aislado. |
+| [Piper](https://github.com/OHF-Voice/piper1-gpl) | 1.9.2 | GPL-3.0-or-later en PyPI. CLI instalada mediante script local y consumida en un proceso propio. |
+| [Phonemizer](https://github.com/bootphon/phonemizer) y [espeakng-loader](https://github.com/thewh1teagle/espeakng-loader) | 3.6.0 y 0.2.4 | Phonemizer GPL-3.0. El loader provee binarios de eSpeak NG con sus condiciones. Instalación local desde PyPI. |
+| [NumPy](https://github.com/numpy/numpy) | 2.5.5 | Licencias BSD y permisivas en el wheel. Tensor de audio y PCM. |
+| [NAudio.Core y NAudio.Wasapi](https://github.com/naudio/NAudio/tree/7c855e6737435f781dcbac782930a0de7a13cb2b) | 2.4.0 | MIT. [Aviso de licencia](licenses/NAudio-2.4.0.txt) incluido en la vista previa. |
+
+Las versiones transitivas y hashes se fijan en los dos archivos lock de Python y los lockfiles NuGet. El [manifiesto](../models/manifests/voices-v1.json) fija tamaños, SHA-256 y fuentes originales para los modelos. La preparación deja el entorno y los pesos fuera del artefacto y del historial Git. Consulta las [consideraciones de redistribución](decisions/0002-voice-engine-selection.md#licencias-y-distribución).
+
 ## Candidatos para fases siguientes y referencias previas
 
 Se verificarán en la fase aplicable.

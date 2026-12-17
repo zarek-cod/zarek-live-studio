@@ -1,8 +1,11 @@
 <Window x:Class="Zarek.Live.Desktop.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:Zarek.Live.Desktop"
     Title="ZAREK LIVE STUDIO" Style="{StaticResource {x:Type Window}}"
     MinWidth="850" MinHeight="560" WindowStartupLocation="CenterScreen">
+    <TabControl x:Name="Workspaces" Style="{StaticResource StudioTabs}" SelectionChanged="WorkspaceSelected">
+    <TabItem Header="En directo">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -133,6 +136,42 @@
                         <StackPanel>
                             <TextBlock Text="Diagnóstico" Style="{StaticResource Heading}" Margin="0,0,0,9" />
                             <TextBlock x:Name="DiagnosticText" Text="{Binding Diagnostic}" TextWrapping="Wrap" LineHeight="20" Style="{StaticResource MutedText}" />
+                            <Button x:Name="CheckConnectionButton" Content="Comprobar conexión" Command="{Binding CheckConnection}" Margin="0,9,0,0"
+                                ToolTip="Comprueba Node e IPC. En modo real también comprueba el acceso HTTPS al sitio público." />
+                            <TextBlock x:Name="CheckResultText" Text="{Binding CheckResult}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                AutomationProperties.LiveSetting="Polite">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CheckResult}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Button x:Name="ViewConnectionErrorButton" Content="{Binding ViewErrorLabel}" Command="{Binding ViewError}" Margin="0,7,0,0" />
+                            <TextBox Text="{Binding ErrorDetails, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                AutomationProperties.Name="Detalles del error" MaxHeight="212" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+                                <TextBox.Visibility>
+                                    <Binding Path="ShowErrorDetails">
+                                        <Binding.Converter><BooleanToVisibilityConverter /></Binding.Converter>
+                                    </Binding>
+                                </TextBox.Visibility>
+                            </TextBox>
+                            <Button x:Name="CopyConnectionDiagnosticButton" Content="Copiar diagnóstico" Command="{Binding CopyDiagnostic}" Margin="0,7,0,0" />
+                            <Button x:Name="OpenConnectionLogsButton" Content="Abrir carpeta de registros" Command="{Binding OpenLogs}" Margin="0,7,0,0" />
+                            <TextBlock Text="{Binding DiagnosticFeedback}" TextWrapping="Wrap" Margin="0,6,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DiagnosticFeedback}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                             <Button Content="Restablecer preferencias" Command="{Binding Reset}" Margin="0,9,0,0" />
                         </StackPanel>
                     </Border>
@@ -171,6 +210,7 @@
                             </Grid>
                         </StackPanel>
                         <DataGrid x:Name="EventGrid" Grid.Row="1" ItemsSource="{Binding VisibleRows}" AutoGenerateColumns="False"
+                            SelectionChanged="EventSelectionChanged"
                             IsReadOnly="True" CanUserAddRows="False" CanUserSortColumns="False" CanUserResizeRows="False"
                             EnableRowVirtualization="True" EnableColumnVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
                             HeadersVisibility="Column" RowHeight="29" Background="{StaticResource Surface}" RowBackground="{StaticResource Surface}"
@@ -187,6 +227,8 @@
                         </DataGrid>
                         <DockPanel Grid.Row="2" Margin="12,9" LastChildFill="False">
                             <CheckBox Content="Desplazamiento automático" IsChecked="{Binding AutoScroll}" DockPanel.Dock="Left" />
+                            <Button x:Name="ReadTestComment" Content="Leer comentario de prueba" IsEnabled="False"
+                                Click="SpeakComment" Margin="8,0,0,0" DockPanel.Dock="Left" />
                             <ComboBox Width="75" DockPanel.Dock="Right" ItemsSource="{Binding HistoryLimits}"
                                 SelectedItem="{Binding HistoryLimit}" AutomationProperties.Name="Límite de historial" />
                             <TextBlock Text="Filas en memoria" DockPanel.Dock="Right" VerticalAlignment="Center"
@@ -197,4 +239,9 @@
             </Grid>
         </Grid>
     </Grid>
+    </TabItem>
+    <TabItem x:Name="VoiceTab" Header="Biblioteca de voces">
+        <local:VoicePanel x:Name="VoiceWorkspace" />
+    </TabItem>
+    </TabControl>
 </Window>

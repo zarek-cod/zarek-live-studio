@@ -11,6 +11,49 @@
     <SolidColorBrush x:Key="Active" Color="#62E6BA" />
     <SolidColorBrush x:Key="Alert" Color="#FFB6A6" />
 
+    <Style x:Key="StudioTabs" TargetType="TabControl">
+        <Setter Property="Background" Value="{StaticResource Night}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}"
+                            BorderThickness="0,0,0,1" Padding="20,6">
+                            <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1" />
+                        </Border>
+                        <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="TabItem">
+                    <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="Tab" CornerRadius="6" Padding="14,7" Margin="0,0,6,0">
+                                    <ContentPresenter ContentSource="Header" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Tab" Property="Background" Value="{StaticResource CyanDark}" />
+                                        <Setter Property="Foreground" Value="{StaticResource Cyan}" />
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource Bright}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="Window">
         <Setter Property="Background" Value="{StaticResource Night}" />
         <Setter Property="Foreground" Value="{StaticResource Bright}" />

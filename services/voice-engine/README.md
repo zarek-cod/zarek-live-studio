@@ -1,3 +1,3 @@
 # Motor local de voz
 
-Reservado para fases 2 y 3. Separar síntesis, conversión, catálogo y adaptadores. Evaluar motores y formatos según pruebas, seguridad y licencias. No contiene código ni modelos.
+Trabajador Python local con adaptadores Kokoro ONNX y Piper CLI, catálogo verificable y protocolo JSON Lines sobre stdio. El audio viaja por WAV temporal bajo el directorio privado de sesión. El [contrato](../../contracts/voice-ipc-v1.md) documenta el protocolo y la [guía](../../docs/user-guide/phase-02-quickstart.md) explica cómo preparar y ejecutar el motor.

@@ -2,9 +2,11 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Zarek.Live.Audio;
 using Zarek.Live.Core;
 using Zarek.Live.Desktop;
 using Zarek.Live.Infrastructure;
@@ -16,7 +18,8 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        if (args.Length != 1) return 2;
+        if (args.Length is < 1 or > 2) return 2;
+        bool verifyVoice = args.Length == 2 && args[1] == "--voice";
         var evidence = Path.GetFullPath(args[0]);
         Directory.CreateDirectory(evidence);
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -29,12 +32,21 @@ internal static class Program
         var controller = new ConnectionController(new NodeConnector(NodeConnector.LocateScript()));
         var viewModel = new DashboardViewModel(controller, new SettingsStore(temporary.FullName));
         viewModel.Load(new Preferences().Validated(), false);
-        var window = new MainWindow(viewModel) { Width = 1260, Height = 850 };
+        var output = verifyVoice ? new WindowsAudioOutput() : null;
+        var engine = verifyVoice ? new PythonVoiceEngine() : null;
+        var voice = engine is not null && output is not null
+            ? new VoiceViewModel(engine, new SpeechService(engine, output), output, new VoiceSettings(Audio: new(12)))
+            : null;
+        var window = new MainWindow(viewModel, voice) { Width = 1260, Height = 850 };
         app.MainWindow = window;
         window.Loaded += async (_, _) =>
         {
             int code = 0;
-            try { await Measure(window, controller, viewModel, evidence); }
+            try
+            {
+                if (voice is null) await Measure(window, controller, viewModel, evidence);
+                else await MeasureVoice(window, controller, viewModel, voice, evidence);
+            }
             catch (Exception error)
             {
                 await File.WriteAllTextAsync(Path.Combine(evidence, "error.txt"), error.ToString());
@@ -48,6 +60,49 @@ internal static class Program
         };
         try { return app.Run(window); }
         finally { temporary.Delete(true); }
+    }
+
+    private static async Task MeasureVoice(MainWindow window, ConnectionController controller,
+        DashboardViewModel model, VoiceViewModel voice, string evidence)
+    {
+        model.Connect.Execute(null);
+        await Until(() => model.IsConnected);
+        using var node = Process.GetProcessById(controller.Snapshot.ProcessId!.Value);
+        await controller.SimulateAsync(new("comment", 10, 42));
+        await Until(() => model.VisibleRows.Cast<EventRow>().Any(row => row.Category == EventType.Comment));
+        var selected = model.VisibleRows.Cast<EventRow>().First(row => row.Category == EventType.Comment);
+        ((DataGrid)window.FindName("EventGrid")).SelectedItem = selected;
+        var button = (Button)window.FindName("ReadTestComment");
+        if (!button.IsEnabled) throw new InvalidOperationException("El comentario simulado no quedó habilitado para lectura.");
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Until(() => voice.Text == selected.Content && voice.Detail.Contains("audio") && !voice.Busy);
+
+        voice.Text = "Hola, bienvenidos al directo de Zarek. Espero que estén disfrutando la transmisión.";
+        voice.Generate.Execute(null);
+        await Until(() => voice.Busy && voice.State == "Reproduciendo");
+        var stop = Stopwatch.StartNew();
+        voice.Stop.Execute(null);
+        await Until(() => !voice.Busy && voice.State == "Detenido");
+        var stopMs = stop.Elapsed.TotalMilliseconds;
+
+        voice.Text = "Gracias por seguir el directo.";
+        voice.Generate.Execute(null);
+        await Until(() => !voice.Busy && voice.State == "Listo");
+        await Task.Delay(150);
+        SaveImage(window, Path.Combine(evidence, "biblioteca-voces.png"));
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        window.Closed += (_, _) => closed.SetResult();
+        window.Close();
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(8));
+        if (!node.HasExited) throw new InvalidOperationException("El proceso del conector permaneció activo.");
+        await File.WriteAllTextAsync(Path.Combine(evidence, "voice-desktop.json"), JsonSerializer.Serialize(new
+        {
+            simulatedCommentPlayed = true,
+            stopMs,
+            playbackRecovered = true,
+            device = voice.ActualDevice,
+            connectorExited = true
+        }, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     private static async Task Measure(MainWindow window, ConnectionController controller, DashboardViewModel model, string evidence)

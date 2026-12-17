@@ -3,7 +3,8 @@ namespace Zarek.Live.Core;
 public record ConnectionSnapshot(LiveState State = LiveState.Disconnected, bool Active = false,
     Origin Origin = Origin.Simulated, int Retries = 0, FaultCode? LastError = null,
     DateTimeOffset? Started = null, DateTimeOffset? Finished = null, int? ProcessId = null,
-    string? NodeVersion = null);
+    string? NodeVersion = null, ConnectionStage Stage = ConnectionStage.Idle,
+    ConnectorDiagnostic? LastDiagnostic = null, string? ConnectorVersion = null, int Attempt = 0, int MaxAttempts = 0);
 
 public sealed class ConnectionController(IConnectorProvider provider, TimeProvider? time = null)
 {
@@ -34,10 +35,12 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
             stopping = source;
             session = Guid.NewGuid();
             Events.Reset();
-            snapshot = new(Active: true, Origin: origin);
+            var validated = options.Validated();
+            snapshot = new(Active: true, Origin: origin, Stage: ConnectionStage.ValidateUser, Attempt: 1,
+                MaxAttempts: validated.AutoReconnect ? validated.MaxRetries + 1 : 1);
             Transition(LiveState.Connecting);
             var request = new ConnectRequest(session, origin, normalized);
-            job = Task.Run(() => RunAsync(request, options.Validated(), source));
+            job = Task.Run(() => RunAsync(request, validated, source));
             return true;
         }
     }
@@ -74,6 +77,7 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
             for (var retry = 0; ; retry++)
             {
                 token.ThrowIfCancellationRequested();
+                var started = clock.GetTimestamp();
                 try
                 {
                     await RunAttempt(request with { Attempt = retry }, token);
@@ -82,18 +86,25 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
                 catch (ConnectorException exception) when (!token.IsCancellationRequested)
                 {
                     var code = exception.Code;
-                    var retryable = code is FaultCode.Network or FaultCode.ProcessExited or FaultCode.Timeout;
+                    var retryable = code switch
+                    {
+                        FaultCode.Network or FaultCode.ProcessExited or FaultCode.Timeout or FaultCode.Unavailable =>
+                            exception.Retryable != false,
+                        FaultCode.Dns or FaultCode.WebSocket or FaultCode.Http => exception.Retryable == true,
+                        _ => false
+                    };
                     var retrying = retryable && options.AutoReconnect && retry < options.MaxRetries;
                     lock (gate)
                     {
-                        RecordFault(code);
+                        RecordFault(code, exception.Diagnostic, clock.GetElapsedTime(started));
                         Transition(retrying ? LiveState.Reconnecting : code == FaultCode.Offline
                             ? LiveState.Offline : LiveState.Error);
                     }
                     if (!retrying)
                         break;
                     await Task.Delay(options.Delay(retry, Random.Shared.NextDouble(), exception.RetryAfter), clock, token);
-                    lock (gate) snapshot = snapshot with { Retries = retry + 1 };
+                    lock (gate) snapshot = snapshot with { Retries = retry + 1, Attempt = retry + 2,
+                        Stage = ConnectionStage.ValidateUser };
                 }
             }
         }
@@ -104,7 +115,7 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
             {
                 if (!token.IsCancellationRequested)
                 {
-                    RecordFault(FaultCode.Provider);
+                    RecordFault(FaultCode.Internal);
                     Transition(LiveState.Error);
                 }
             }
@@ -115,7 +126,10 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
             {
                 current = null;
                 if (token.IsCancellationRequested)
+                {
                     Transition(LiveState.Disconnected);
+                    snapshot = snapshot with { Stage = ConnectionStage.Idle };
+                }
                 snapshot = snapshot with { Active = false, ProcessId = null, Finished = clock.GetUtcNow() };
                 stopping = null;
                 job = null;
@@ -130,7 +144,8 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
         lock (gate)
         {
             current = connector;
-            snapshot = snapshot with { ProcessId = connector.ProcessId, NodeVersion = connector.NodeVersion };
+            snapshot = snapshot with { ProcessId = connector.ProcessId, NodeVersion = connector.NodeVersion,
+                ConnectorVersion = connector.ConnectorVersion };
         }
 
         try
@@ -142,6 +157,11 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
                 if (message.Invalid)
                 {
                     Events.Invalid();
+                    continue;
+                }
+                if (message.Stage is { } stage)
+                {
+                    lock (gate) snapshot = snapshot with { Stage = stage };
                     continue;
                 }
                 if (message.Event is { } live)
@@ -159,7 +179,7 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
                     continue;
                 if (!status.Terminal && status.Fault is { } notice)
                 {
-                    lock (gate) RecordFault(notice);
+                    lock (gate) RecordFault(notice, status.Diagnostic);
                     continue;
                 }
                 if (status.State == LiveState.Connected)
@@ -167,7 +187,8 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
                     lock (gate)
                     {
                         if (Transition(LiveState.Connected))
-                            snapshot = snapshot with { Started = snapshot.Started ?? clock.GetUtcNow() };
+                            snapshot = snapshot with { Started = snapshot.Started ?? clock.GetUtcNow(),
+                                Stage = request.Origin == Origin.Simulated ? ConnectionStage.Established : snapshot.Stage };
                     }
                     handshake.CancelAfter(Timeout.InfiniteTimeSpan);
                     continue;
@@ -177,12 +198,13 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
                     lock (gate)
                     {
                         if (status.Fault is { } code)
-                            RecordFault(code);
+                            RecordFault(code, status.Diagnostic);
                         Transition(status.State);
                     }
                     return;
                 }
-                throw new ConnectorException(status.Fault ?? FaultCode.Protocol, status.RetryAfter);
+                throw new ConnectorException(status.Fault ?? FaultCode.Protocol, status.RetryAfter,
+                    status.Retryable, status.Diagnostic);
             }
             throw new ConnectorException(FaultCode.ProcessExited);
         }
@@ -221,9 +243,12 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
         return true;
     }
 
-    private void RecordFault(FaultCode code)
+    private void RecordFault(FaultCode code, ConnectorDiagnostic? diagnostic = null, TimeSpan duration = default)
     {
-        snapshot = snapshot with { LastError = code };
+        diagnostic ??= new ConnectorDiagnostic(Guid.NewGuid(), clock.GetUtcNow(), snapshot.ConnectorVersion ?? "",
+            snapshot.NodeVersion ?? "", snapshot.Stage, code, nameof(ConnectorException), null, null, null,
+            (int)Math.Clamp(duration.TotalMilliseconds, 0, int.MaxValue), snapshot.Attempt, null);
+        snapshot = snapshot with { LastError = code, LastDiagnostic = diagnostic, Stage = diagnostic.Stage };
         AddLocal(EventType.Error, new ErrorPayload(code));
     }
 

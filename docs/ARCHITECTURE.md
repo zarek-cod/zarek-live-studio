@@ -14,9 +14,23 @@ La bandeja IPC admite 256 mensajes y espera capacidad. La cola de presentación 
 
 Preferencias v1 JSON con sustitución en el mismo directorio y recuperación de ajustes dañados. Diagnósticos locales de tamaño limitado. Eventos y datos públicos de espectadores se mantienen en memoria. El [contrato v1](../contracts/README.md) describe el protocolo y sus límites.
 
-## Diseño previsto para fases posteriores
+## Implementación de la Fase 02
 
-Los módulos de audio y voz permanecen reservados. El siguiente diseño describe la arquitectura prevista.
+```text
+Biblioteca WPF / comentario simulado seleccionado
+              ↓
+SpeechService → cola de 8 → voz y parámetros → caché en memoria
+              ↓
+PythonVoiceEngine → JSON Lines v1 → Kokoro ONNX o Piper CLI → WAV temporal
+              ↓
+Zarek.Live.Audio → ganancia, normalización y tono → WASAPI o exportación
+```
+
+Core define los contratos de voz y arbitra síntesis y reproducción con un consumidor. Infrastructure correlaciona el IPC, supervisa Python, valida WAV y limpia temporales. En Python, la sesión ONNX de Kokoro conserva un modelo activo. Piper usa su CLI persistente para un modelo, hablante y perfil. La sesión se libera al cambiar motor o después de cinco minutos de inactividad. La caché del núcleo retiene hasta 32 resultados o 24 MiB, con claves que incluyen voz, texto y parámetros de síntesis y audio.
+
+El audio se mueve por un directorio de sesión privado con nombre derivado del UUID de solicitud. El límite es 32 MiB por WAV y 8.000 caracteres por solicitud. La cola del conector se mantiene independiente. Esc y **Detener** cancelan la reproducción activa. Si una síntesis no responde dentro del plazo de gracia, Infrastructure detiene el proceso supervisado y lo inicia de nuevo al siguiente trabajo. El [protocolo de voz](../contracts/voice-ipc-v1.md) detalla los mensajes y el [manual](user-guide/voice-configuration.md) explica compatibilidades.
+
+## Diseño previsto para fases posteriores
 
 ## Flujo
 

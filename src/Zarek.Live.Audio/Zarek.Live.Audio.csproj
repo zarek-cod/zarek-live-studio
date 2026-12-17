@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows</TargetFramework>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../Zarek.Live.Core/Zarek.Live.Core.csproj" />
+        <PackageReference Include="NAudio.Wasapi" Version="2.4.0" />
+    </ItemGroup>
+</Project>

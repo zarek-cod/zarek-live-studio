@@ -1,4 +1,5 @@
-import { decodeRequest, inputLines, log, send, type Session } from "./protocol.js";
+import { randomUUID } from "node:crypto";
+import { connectorVersion, decodeRequest, inputLines, log, send, type Diagnostic, type Session } from "./protocol.js";
 import { simulate } from "./simulator.js";
 
 const stopping = new AbortController();
@@ -38,12 +39,21 @@ try {
     }
     if (request.op === "open" && !session) {
       session = request.args;
-      await send({ kind: "response", id, ok: true, node: process.version });
+      await send({ kind: "response", id, ok: true, node: process.version, connectorVersion });
       if (session.origin === "simulated") {
         await send({ kind: "status", state: "connected" });
       } else {
         const context = session;
-        execute(import("./real.js").then(({ runReal }) => runReal(context, stopping.signal, send)));
+        execute(import("./real.js").then(({ runReal }) => runReal(context, stopping.signal, send), async () => {
+          if (stopping.signal.aborted) return;
+          const diagnostic: Diagnostic = {
+            id: randomUUID(), at: new Date().toISOString(), connectorVersion, nodeVersion: process.version,
+            stage: "prepareConnection", fault: "dependency", exceptionType: "DependencyError",
+            cause: "dependencyLoadFailed", elapsedMs: 0, attempt: context.attempt + 1
+          };
+          process.stderr.write(JSON.stringify({ v: 1, kind: "diagnostic", diagnostic }) + "\n");
+          await send({ kind: "status", state: "error", code: "dependency", retryable: false, diagnostic });
+        }));
       }
       continue;
     }

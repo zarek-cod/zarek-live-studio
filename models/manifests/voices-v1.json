@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "assets": {
+    "kokoro-v1.0.int8.onnx": {
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.int8.onnx",
+      "bytes": 114119327,
+      "sha256": "ae315a79b623f244700e4afb9246c46a26066782e049ba174bf3ba433970ee9c"
+    },
+    "kokoro-v1.0.onnx": {
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx",
+      "bytes": 325505369,
+      "sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+      "optional": true
+    },
+    "voices-v1.0.bin": {
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin",
+      "bytes": 28214398,
+      "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+    },
+    "es_ES-sharvard-medium.onnx": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/614fc090ceb399b07c52e6c9e4c8cc6523a44b9f/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx",
+      "bytes": 76753841,
+      "sha256": "234dc4cf0fdb53ccb76b9b2c4d7ef1330364762674c1b78c1b62d8608c528a54"
+    },
+    "es_ES-sharvard-medium.onnx.json": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/614fc090ceb399b07c52e6c9e4c8cc6523a44b9f/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json",
+      "bytes": 6160,
+      "sha256": "c3d92a576c2fb5ac5120c9feeb6dd09e6577a564e20c75b91981ee1ceb441a90"
+    },
+    "es_MX-ald-medium.onnx": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/614fc090ceb399b07c52e6c9e4c8cc6523a44b9f/es/es_MX/ald/medium/es_MX-ald-medium.onnx",
+      "bytes": 63221984,
+      "sha256": "6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10"
+    },
+    "es_MX-ald-medium.onnx.json": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/614fc090ceb399b07c52e6c9e4c8cc6523a44b9f/es/es_MX/ald/medium/es_MX-ald-medium.onnx.json",
+      "bytes": 6173,
+      "sha256": "94bd0137c7736b2b13ec5c04943e4a0a121b2793ad4bf20c64d625365839edc9"
+    }
+  },
+  "voices": [
+    {
+      "id": "kokoro.ef_dora",
+      "engine": "kokoro",
+      "voice": "ef_dora",
+      "name": "Dora",
+      "locale": "es",
+      "gender": "Femenina",
+      "description": "Voz natural de Kokoro v1.0. Región sin especificar.",
+      "sampleRate": 24000,
+      "model": "kokoro-v1.0.int8.onnx",
+      "qualityModel": "kokoro-v1.0.onnx",
+      "auxiliary": "voices-v1.0.bin",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md"
+    },
+    {
+      "id": "kokoro.em_alex",
+      "engine": "kokoro",
+      "voice": "em_alex",
+      "name": "Alex",
+      "locale": "es",
+      "gender": "Masculina",
+      "description": "Voz natural de Kokoro v1.0. Región sin especificar.",
+      "sampleRate": 24000,
+      "model": "kokoro-v1.0.int8.onnx",
+      "qualityModel": "kokoro-v1.0.onnx",
+      "auxiliary": "voices-v1.0.bin",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md"
+    },
+    {
+      "id": "kokoro.em_santa",
+      "engine": "kokoro",
+      "voice": "em_santa",
+      "name": "Santa",
+      "locale": "es",
+      "gender": "Masculina",
+      "description": "Voz natural de Kokoro v1.0. Región sin especificar.",
+      "sampleRate": 24000,
+      "model": "kokoro-v1.0.int8.onnx",
+      "qualityModel": "kokoro-v1.0.onnx",
+      "auxiliary": "voices-v1.0.bin",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md"
+    },
+    {
+      "id": "piper.sharvard_f",
+      "engine": "piper",
+      "voice": "sharvard_f",
+      "name": "Sharvard F",
+      "locale": "es-ES",
+      "gender": "Femenina",
+      "description": "Variante de España, hablante 1 del modelo Sharvard.",
+      "sampleRate": 22050,
+      "model": "es_ES-sharvard-medium.onnx",
+      "auxiliary": "es_ES-sharvard-medium.onnx.json",
+      "speaker": 1,
+      "license": "CC BY 3.0 (dataset; atribución en ficha)",
+      "source": "https://huggingface.co/rhasspy/piper-voices/blob/614fc090ceb399b07c52e6c9e4c8cc6523a44b9f/es/es_ES/sharvard/medium/MODEL_CARD"
+    },
+    {
+      "id": "piper.sharvard_m",
+      "engine": "piper",
+      "voice": "sharvard_m",
+      "name": "Sharvard M",
+      "locale": "es-ES",
+      "gender": "Masculina",
+      "description": "Variante de España, hablante 0 del modelo Sharvard.",
+      "sampleRate": 22050,
+      "model": "es_ES-sharvard-medium.onnx",
+      "auxiliary": "es_ES-sharvard-medium.onnx.json",
+      "speaker": 0,
+      "license": "CC BY 3.0 (dataset; atribución en ficha)",
+      "source": "https://huggingface.co/rhasspy/piper-voices/blob/614fc090ceb399b07c52e6c9e4c8cc6523a44b9f/es/es_ES/sharvard/medium/MODEL_CARD"
+    },
+    {
+      "id": "piper.ald",
+      "engine": "piper",
+      "voice": "ald",
+      "name": "Ald",
+      "locale": "es-MX",
+      "gender": "Sin especificar",
+      "description": "Variante de México, modelo Ald de un hablante.",
+      "sampleRate": 22050,
+      "model": "es_MX-ald-medium.onnx",
+      "auxiliary": "es_MX-ald-medium.onnx.json",
+      "speaker": 0,
+      "license": "Unlicense (dataset); CC0 (base)",
+      "source": "https://huggingface.co/rhasspy/piper-voices/blob/614fc090ceb399b07c52e6c9e4c8cc6523a44b9f/es/es_MX/ald/medium/MODEL_CARD"
+    }
+  ]
+}
