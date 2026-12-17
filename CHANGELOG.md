@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 0.2.0-preview — Fase 02
+
+- Biblioteca WPF con seis voces españolas, Kokoro ONNX en CPU y Piper como alternativa.
+- Síntesis local por IPC v1, cola de voz independiente, precarga, respaldo y caché acotada.
+- Reproducción y parada WASAPI, selección de salida, velocidad nativa, tono independiente, volumen, normalización y exportación WAV.
+- Migración de preferencias y lectura manual de un comentario simulado desde el panel LIVE.
+- Pruebas y benchmarks de CPU. Aceleración directa y conversión RVC quedan pendientes de validación.
+
 ## 0.1.0 — Fase 01
 
 - Validación manual del propietario en un LIVE autorizado con 14 eventos procesados y 0 descartados en la muestra.

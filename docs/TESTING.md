@@ -6,6 +6,12 @@ Ejecuta `scripts/prepare.ps1`, `scripts/build.ps1 -Configuration Release` y `scr
 
 Consulta el [informe de ejecución](test-reports/phase-01-report.md) y los [pasos para un LIVE autorizado](user-guide/phase-01-quickstart.md#validar-con-tu-live-real).
 
+## Fase 02
+
+Tras preparar las dependencias de voz y compilar Release, ejecuta `scripts/test-voice.ps1 -Configuration Release`. Aplica un guard de red a los procesos Python de prueba, ejecuta unitarias de Python, validación del contrato en Node y las suites .NET de ambas fases con los modelos locales. `scripts/benchmark-voice.ps1` produce métricas y WAV. `tests/manual/verify-voice-preview.ps1` prueba el EXE publicado por UI Automation.
+
+Consulta el [informe de la fase](test-reports/phase-02-report.md) y los [benchmarks](test-reports/phase-02-voice-benchmarks.md).
+
 ## Estrategia para las siguientes fases
 
 ## Capas
