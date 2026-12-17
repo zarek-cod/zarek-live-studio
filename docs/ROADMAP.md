@@ -1,6 +1,6 @@
 # Roadmap — seis fases
 
-Estado inicial: todas pendientes. Las versiones son metas, no etiquetas creadas. Cada fase requiere pruebas, revisión y aprobación del propietario antes de comenzar la siguiente.
+Fase 01 disponible como vista previa local. Quedan la prueba autorizada de TikTok LIVE y la aprobación del propietario. Las demás fases están pendientes. Las versiones son metas y las etiquetas se crean tras aprobación.
 
 | Fase | Versión prevista | Entregable | Criterio de aceptación |
 |---|---|---|---|

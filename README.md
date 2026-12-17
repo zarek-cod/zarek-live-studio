@@ -2,7 +2,7 @@
 
 Lector de comentarios y eventos de TikTok LIVE para Windows. Proyecto local, modular y orientado a baja latencia. La síntesis de voz debe poder funcionar sin cuotas de caracteres ni servicios de pago obligatorios.
 
-**Estado:** entorno inicial (pre-alpha). No contiene implementación, ejecutables, dependencias instaladas ni repositorio Git inicializado.
+**Estado:** Fase 01, vista previa `0.1.0-preview`. Panel WPF, simulador local y adaptador TikTok LIVE de lectura. La revisión del propietario y una prueba con un LIVE autorizado siguen pendientes.
 
 ## Alcance
 - Conexión a TikTok LIVE mediante un conector compatible y autorizado, con reconexión y diagnóstico.
@@ -15,10 +15,8 @@ Lector de comentarios y eventos de TikTok LIVE para Windows. Proyecto local, mod
 Fuera de alcance: overlays, avatares, minijuegos, chatbot conversacional, otras plataformas y servidor público.
 
 ## Primeros pasos
-1. Extraer esta carpeta en una ubicación de trabajo local.
-2. Abrir la carpeta raíz en Codex; leer `AGENTS.md` y `docs/ROADMAP.md`.
-3. Inicializar Git y configurar el remoto solo cuando el propietario lo solicite. El repositorio previsto es `zarek-cod/zarek-live-studio`.
-4. Implementar solo la fase autorizada. No hay archivos de código ni proyectos de compilación todavía.
+
+En Windows 11 x64, instala .NET 10 Desktop Runtime y Node 26 LTS x64. Ejecuta `artifacts/builds/0.1.0-preview/Zarek.Live.Desktop.exe` desde la compilación de prueba local o construye desde los fuentes con los scripts de la [guía rápida](docs/user-guide/phase-01-quickstart.md).
 
 ## Documentación
 - `docs/ARCHITECTURE.md`: componentes, límites, contratos y seguridad.
@@ -26,4 +24,6 @@ Fuera de alcance: overlays, avatares, minijuegos, chatbot conversacional, otras 
 - `docs/TESTING.md`: estrategia de pruebas y evidencias.
 - `docs/VERSIONING.md`: flujo de Git y publicaciones.
 - `docs/decisions/0000-initial-plan.md`: decisiones provisionales.
+- [ADR 0001](docs/decisions/0001-tiktok-connector-selection.md) registra los conectores evaluados.
+- [Informe de la Fase 01](docs/test-reports/phase-01-report.md) reúne pruebas, mediciones y validaciones pendientes.
 - `CHANGELOG.md`: historial real del proyecto.
