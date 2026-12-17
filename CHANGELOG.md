@@ -1,5 +1,17 @@
 # Registro de cambios
 
+## 0.1.0 — Fase 01
+
+- Validación manual del propietario en un LIVE autorizado con 14 eventos procesados y 0 descartados en la muestra.
+- Aprobado el avance a la Fase 02. La resistencia prolongada y la reconexión real quedan para validación posterior.
+
+## 0.1.0-preview — Fase 01
+
+- Panel WPF para conectar, revisar eventos y estadísticas, filtrar el historial y consultar diagnóstico.
+- Contrato IPC v1 sobre JSON Lines con proveedor de lectura tiklive, simulador determinista y gestión del proceso Node.
+- Preferencias JSON locales, reintentos acotados, deduplicación y contabilización de regalos de racha al cierre.
+- Scripts reproducibles, pruebas unitarias, de contratos y de integración, y vista previa Windows x64.
+
 ## Sin versión publicada — preparación
 - Estructura de directorios y documentación inicial.
 - Reglas de desarrollo, privacidad, pruebas y control de versiones.

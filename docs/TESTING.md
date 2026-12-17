@@ -1,6 +1,12 @@
 # Estrategia de pruebas
 
-No se han ejecutado pruebas funcionales: aún no existe implementación.
+## Fase 01
+
+Ejecuta `scripts/prepare.ps1`, `scripts/build.ps1 -Configuration Release` y `scripts/test.ps1 -Configuration Release`. MSTest ejecuta las pruebas de dominio, persistencia e IPC real entre .NET y Node. El runner de Node valida contratos y el adaptador con las capas de prueba WebSocket y HTTP de tiklive. El ejecutable de rendimiento reutiliza la ventana WPF y el conector, y registra capacidad, CPU, RAM y tiempos locales.
+
+Consulta el [informe de ejecución](test-reports/phase-01-report.md) y los [pasos para un LIVE autorizado](user-guide/phase-01-quickstart.md#validar-con-tu-live-real).
+
+## Estrategia para las siguientes fases
 
 ## Capas
 - Unitarias: reglas, normalización, prioridades, deduplicación, validaciones, plantillas y migraciones.

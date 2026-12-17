@@ -1,6 +1,22 @@
 # Arquitectura propuesta
 
-Estado: diseño inicial, sujeto a validación técnica en cada fase. Se propone un monorepo y una aplicación de escritorio con procesos locales aislados, sin servidor público.
+## Implementación de la Fase 01
+
+```text
+TikTok LIVE o simulador local → Node 26 / adaptador → JSON Lines UTF-8
+                                                         ↓
+WPF / MVVM ← historial virtualizado ← Core ← Infrastructure
+```
+
+Desktop compone el controlador y las preferencias. Core contiene el contrato interno, la máquina de estados, la política de reconexión, la deduplicación y las estadísticas. Infrastructure inicia un proceso Node por intento, drena stdout y stderr, correlaciona solicitudes, comprueba mensajes y cierra el hijo con un plazo de gracia. El modo real carga solo `tiklive/core`. El modo de simulación funciona localmente y usa un origen distinto.
+
+La bandeja IPC admite 256 mensajes y espera capacidad. La cola de presentación conserva hasta 2.048 eventos recientes. Si se llena, conserva los más recientes y contabiliza los descartes de presentación. Deduplicación y seguimiento de rachas retienen hasta 8.192 claves cada uno para la sesión activa. El panel consume lotes y limita el historial a 100–5.000 filas. El núcleo suma regalos solo en la emisión final y conserva las marcas UTC que entrega el proveedor.
+
+Preferencias v1 JSON con sustitución en el mismo directorio y recuperación de ajustes dañados. Diagnósticos locales de tamaño limitado. Eventos y datos públicos de espectadores se mantienen en memoria. El [contrato v1](../contracts/README.md) describe el protocolo y sus límites.
+
+## Diseño previsto para fases posteriores
+
+Los módulos de audio y voz permanecen reservados. El siguiente diseño describe la arquitectura prevista.
 
 ## Flujo
 

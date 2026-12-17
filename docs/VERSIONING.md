@@ -1,6 +1,6 @@
 # Control de versiones
 
-Repositorio remoto propuesto: `zarek-cod/zarek-live-studio`. No creado ni conectado en esta preparación. Visibilidad por decidir por el propietario; se recomienda privado durante el desarrollo.
+El repositorio tiene `main` como rama principal. El propietario autorizó cerrar la Fase 01 en el PR 1 y etiquetar `v0.1.0`. [Repositorio](https://github.com/zarek-cod/zarek-live-studio) · [PR 1](https://github.com/zarek-cod/zarek-live-studio/pull/1).
 
 ## Flujo ligero
 - `main`: versiones revisadas y aprobadas.

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <IsTestProject>true</IsTestProject>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Remove="performance/**/*.cs" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+        <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+        <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+        <ProjectReference Include="../src/Zarek.Live.Core/Zarek.Live.Core.csproj" />
+        <ProjectReference Include="../src/Zarek.Live.Infrastructure/Zarek.Live.Infrastructure.csproj" />
+    </ItemGroup>
+</Project>

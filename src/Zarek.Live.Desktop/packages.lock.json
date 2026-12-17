@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "zarek.live.core": {
+        "type": "Project"
+      },
+      "zarek.live.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Zarek.Live.Core": "[0.1.0-preview, )"
+        }
+      }
+    },
+    "net10.0-windows7.0/win-x64": {}
+  }
+}

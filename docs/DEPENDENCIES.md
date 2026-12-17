@@ -1,6 +1,22 @@
 # Inventario de dependencias y modelos
 
-Pendiente de verificación por Codex en las fases correspondientes. Estos son enlaces candidatos de la investigación previa, no una lista de dependencias aprobadas o instaladas.
+## Versiones verificadas para la Fase 01
+
+| Dependencia | Versión | Uso y licencia |
+|---|---|---|
+| [.NET SDK](https://github.com/dotnet/sdk) y [WPF](https://github.com/dotnet/wpf) | SDK 10.0.405, escritorio 10.0.16 x64 | MIT en fuentes. Ejecución con runtime distribuido por Microsoft. |
+| [Node.js](https://github.com/nodejs/node) y [npm CLI](https://github.com/npm/cli) | 26.13.0 LTS x64 y 11.20.0 | MIT y Artistic-2.0, respectivamente. Node externo y npm para preparación. |
+| [tiklive](https://github.com/talkaboutdesign/tiklive/tree/v0.6.0) | 0.6.0 | MIT. Adaptador Webcast de lectura. |
+| [Effect](https://github.com/Effect-TS/effect) | 4.2.1 | MIT. Dependencia de la biblioteca, con capas de plataforma Node y Bun transitivas del empaquetado. Solo se consume el núcleo del conector. |
+| [Ajv](https://github.com/ajv-validator/ajv) | 8.20.0 | MIT. Validación JSON Schema en Node. |
+| [TypeScript](https://github.com/microsoft/TypeScript) y [tipos Node](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node) | 6.0.3 y 26.6.12 | Apache-2.0 y MIT. Compilación. Los tipos también se resuelven como dependencia par transitiva en el paquete. |
+| [MSTest](https://github.com/microsoft/testfx) y [VSTest](https://github.com/microsoft/vstest) | framework/adaptador 4.5.3 y SDK 18.13.0 | MIT. Solo pruebas. |
+
+`package-lock.json` y `packages.lock.json` fijan versiones y huellas del árbol transitivo. Las dependencias npm de producción declararon MIT y BSD-3-Clause (`fast-uri`). El artefacto incluye los avisos de licencia provistos por los paquetes npm redistribuidos. No se añaden dependencias NuGet al ejecutable. El [ADR del conector](decisions/0001-tiktok-connector-selection.md) describe dependencia operativa y límites del modo real.
+
+## Candidatos para fases siguientes y referencias previas
+
+Se verificarán en la fase aplicable.
 
 | Componente candidato | Referencia |
 |---|---|

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Zarek.Live.Core/Zarek.Live.Core.csproj" />
+    <Project Path="src/Zarek.Live.Desktop/Zarek.Live.Desktop.csproj" />
+    <Project Path="src/Zarek.Live.Infrastructure/Zarek.Live.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Zarek.Live.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/performance/">
+    <Project Path="tests/performance/Zarek.Live.Performance.csproj" />
+  </Folder>
+</Solution>
