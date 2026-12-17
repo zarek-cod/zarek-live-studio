@@ -149,7 +149,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
         $"Reconexiones {state.Retries:N0} · recibidos {lastCounters.Received:N0}\n" +
         $"Procesados {lastCounters.Processed:N0} · descartados {lastCounters.Discarded:N0}\n" +
         $"Duplicados {lastCounters.Duplicate:N0} · inválidos {lastCounters.Invalid:N0} · cola {lastCounters.Overflow:N0}\n" +
-        $"Vista previa 0.1.0 · IPC v{LiveEvent.ContractVersion}\n" +
+        $"Vista previa 0.2.0 · IPC v{LiveEvent.ContractVersion}\n" +
         $"Node {state.NodeVersion ?? "—"} · .NET {Environment.Version}";
 
     public Metric[] Statistics { get; } =
@@ -276,11 +276,13 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
         Notice = recovered ? "Se recuperaron los ajustes predeterminados." : "";
     }
 
+    public Func<VoiceSettings?>? CurrentVoiceSettings { get; set; }
+
     public Preferences Preferences(double width, double height) =>
         new(Username: Username, Mode: SelectedMode == Modes[0] ? Origin.Simulated : Origin.Real,
             Connection: connection with { AutoReconnect = AutoReconnect, MaxRetries = MaxRetries },
             Search: Search, Category: SelectedCategory?.Value, AutoScroll: AutoScroll, HistoryLimit: HistoryLimit,
-            Width: width, Height: height);
+            Width: width, Height: height, Voice: CurrentVoiceSettings?.Invoke());
 
     public async Task CloseAsync(double width, double height)
     {
@@ -296,8 +298,9 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     {
         try
         {
-            await store.ResetAsync();
-            Load(new Preferences().Validated(), false);
+            var reset = new Preferences(Voice: CurrentVoiceSettings?.Invoke()).Validated();
+            await store.SaveAsync(reset);
+            Load(reset, false);
             PreferencesReset?.Invoke();
             Notice = "Preferencias restablecidas.";
         }

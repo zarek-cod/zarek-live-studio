@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using Zarek.Live.Audio;
 using Zarek.Live.Core;
 using Zarek.Live.Infrastructure;
 
@@ -30,7 +31,10 @@ public partial class App : Application
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
-        MainWindow = new MainWindow(viewModel)
+        var audio = new WindowsAudioOutput();
+        var engine = new PythonVoiceEngine();
+        var voice = new VoiceViewModel(engine, new SpeechService(engine, audio), audio, preferences.Voice);
+        MainWindow = new MainWindow(viewModel, voice)
         {
             Width = Math.Min(preferences.Width, SystemParameters.WorkArea.Width),
             Height = Math.Min(preferences.Height, SystemParameters.WorkArea.Height)

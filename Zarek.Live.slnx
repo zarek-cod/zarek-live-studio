@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Zarek.Live.Audio/Zarek.Live.Audio.csproj" />
     <Project Path="src/Zarek.Live.Core/Zarek.Live.Core.csproj" />
     <Project Path="src/Zarek.Live.Desktop/Zarek.Live.Desktop.csproj" />
     <Project Path="src/Zarek.Live.Infrastructure/Zarek.Live.Infrastructure.csproj" />

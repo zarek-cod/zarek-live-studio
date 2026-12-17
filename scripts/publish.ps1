@@ -2,7 +2,7 @@
 Push-Location -LiteralPath $ProjectRoot
 try {
     & (Join-Path $PSScriptRoot 'build.ps1') -Configuration Release
-    $destination = Join-Path $ProjectRoot 'artifacts/builds/0.1.0-preview'
+    $destination = Join-Path $ProjectRoot 'artifacts/builds/0.2.0-preview'
     Invoke-ZarekTool 'dotnet.exe' @('publish', 'src/Zarek.Live.Desktop', '-c', 'Release',
         '-r', 'win-x64', '--self-contained', 'false', '--no-restore', '-o', $destination)
     $connector = Join-Path $destination 'connector'
@@ -11,7 +11,20 @@ try {
     Copy-Item -Path 'services/tiktok-connector/dist/*' -Destination $dist -Force
     Copy-Item -LiteralPath 'services/tiktok-connector/package.json','services/tiktok-connector/package-lock.json' -Destination $connector
     Invoke-ZarekTool 'npm.cmd' @('--prefix', $connector, 'ci', '--omit=dev', '--ignore-scripts')
-    Copy-Item -LiteralPath 'docs/user-guide/phase-01-quickstart.md' -Destination (Join-Path $destination 'INSTRUCCIONES.md') -Force
+    $voice = Join-Path $destination 'voice-engine'
+    $voiceScripts = Join-Path $destination 'scripts'
+    $voiceLocks = Join-Path $destination 'services/voice-engine'
+    $voiceModels = Join-Path $destination 'models/manifests'
+    New-Item -ItemType Directory -Path $voice,$voiceScripts,$voiceLocks,$voiceModels -Force | Out-Null
+    Copy-Item -Path 'services/voice-engine/src/*.py' -Destination $voice -Force
+    Copy-Item -Path 'services/voice-engine/*.lock' -Destination $voiceLocks -Force
+    Copy-Item -LiteralPath 'models/manifests/voices-v1.json' -Destination $voice
+    Copy-Item -LiteralPath 'models/manifests/voices-v1.json' -Destination $voiceModels
+    Copy-Item -LiteralPath 'scripts/common.ps1','scripts/voice-paths.ps1','scripts/prepare-voice.ps1',
+        'scripts/install-voice-models.ps1' -Destination $voiceScripts
+    Copy-Item -LiteralPath 'docs/user-guide/phase-02-quickstart.md' -Destination (Join-Path $destination 'INSTRUCCIONES.md') -Force
+    Copy-Item -LiteralPath 'docs/user-guide/voice-configuration.md' -Destination $destination -Force
+    Copy-Item -LiteralPath 'docs/licenses/NAudio-2.4.0.txt' -Destination $destination -Force
     Get-Item -LiteralPath (Join-Path $destination 'Zarek.Live.Desktop.exe')
 } finally {
     Pop-Location
