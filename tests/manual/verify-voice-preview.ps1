@@ -32,6 +32,8 @@ try {
             [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
         }
     } 'ventana'
+    $title = $window.Current.Name
+    if ($title -ne 'ZAREK LIVE STUDIO') { throw 'Titulo de ventana inesperado.' }
     $tab = Wait-Voice { Find-Voice 'VoiceTab' } 'pestana de voz'
     $tab.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
     $play = Wait-Voice {
@@ -51,7 +53,7 @@ try {
         throw 'Cierre de la aplicacion incompleto'
     }
     if (Get-Process -Id $process.ProcessId -ErrorAction SilentlyContinue) { throw 'El proceso Python sigue activo' }
-    [pscustomobject]@{ Status = 'PASS'; Window = $app.ProcessName; OfflineGuard = $true; Detail = $detail; VoiceChildExited = $true }
+    [pscustomobject]@{ Status = 'PASS'; Window = $title; OfflineGuard = $true; Detail = $detail; VoiceChildExited = $true }
 } finally {
     if (-not $app.HasExited) { [void]$app.CloseMainWindow() }
     $app.Dispose()
