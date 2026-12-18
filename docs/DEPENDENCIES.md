@@ -30,6 +30,8 @@ Las versiones transitivas y hashes se fijan en los dos archivos lock de Python y
 
 ## Candidatos para fases siguientes y referencias previas
 
+La biblioteca principal de la Fase 03 conserva los motores de voz y las dependencias del hotfix. El importador usa `System.Text.Json`, `System.IO.Compression` y `System.Security.Cryptography` del runtime .NET. Las voces originales comparten los pesos ya fijados de Piper. Las variantes de GPU de laboratorio tienen un entorno separado. [Decisión de motores y entorno de laboratorio](decisions/0003-character-voice-engine.md)
+
 Se verificarán en la fase aplicable.
 
 | Componente candidato | Referencia |

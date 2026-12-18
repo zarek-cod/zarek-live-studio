@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 0.3.0-preview — Biblioteca de personajes
+
+- Catálogo de investigación por franquicia, con búsqueda, filtros, favoritos y ajustes por voz.
+- Voces originales derivadas de TTS local mediante efectos de audio. Importación de perfiles JSON y ZIP e instalación de pares Piper ONNX y configuración con huellas fijadas.
+- Prueba de texto y lectura manual de un comentario seleccionado desde el panel de eventos.
+- Se mantuvieron las funciones de Kokoro y Piper y el conector de 0.2.1-preview.
+
 ## 0.2.1-preview — Hotfix de conexión
 
 - Diagnóstico de conexión por etapa con causa sanitizada, identificador, versiones, intento, duración y códigos HTTP o WebSocket disponibles.
