@@ -13,9 +13,12 @@ const { Ajv } = requireConnector("ajv");
 const modelSchema = JSON.parse(await readFile("contracts/voice-ipc-v1.schema.json", "utf8"));
 const valid = new Ajv().compile(modelSchema);
 const work = await mkdtemp(join(tmpdir(), "zarek-contract-"));
-const [python, service, manifest, models] = process.argv.slice(2);
+const [python, service, manifest, models, cudaFlag] = process.argv.slice(2);
+const expectCuda = cudaFlag === "--cuda";
+const requestCuda = expectCuda || cudaFlag === "--cuda-unavailable";
 const proc = spawn(python, ["-E", "-s", "-B", "-u", service, "--manifest", manifest, "--models", models,
-  "--output", work], { windowsHide: true, stdio: ["pipe", "pipe", "inherit"] });
+  "--output", work], { windowsHide: true, stdio: ["pipe", "pipe", "inherit"],
+    env: { ...process.env, ZAREK_VOICE_CUDA: requestCuda ? "1" : "0" } });
 const lines = createInterface({ input: proc.stdout })[Symbol.asyncIterator]();
 const close = new Promise(resolve => proc.once("close", resolve));
 const timer = setTimeout(() => proc.kill(), 35000);
@@ -32,15 +35,35 @@ async function request(op, args) {
 }
 
 try {
-  assert.equal((await request("initialize", {})).ok, true);
-  assert.ok((await request("listVoices", {})).result.length >= 6);
+  const initialized = await request("initialize", {});
+  assert.equal(initialized.ok, true);
+  assert.deepEqual(initialized.result.providers, expectCuda ? ["CPU", "CUDA"] : ["CPU"]);
+  const voices = (await request("listVoices", {})).result;
+  assert.ok(voices.length >= 6);
   proc.stdin.write('{"v":3}\n');
   const error = JSON.parse((await lines.next()).value);
   assert.equal(valid(error), true);
   assert.equal(error.ok, false);
   const wav = await request("synthesize", { voiceId: "kokoro.ef_dora", mode: "auto", speed: 1, text: "¡Hola, Zarek!" });
   assert.equal(wav.ok, true);
+  assert.equal(wav.result.provider, "CPU");
   assert.equal((await readFile(join(work, wav.id + ".wav"))).subarray(0, 4).toString(), "RIFF");
+  const gpu = await request("synthesize", { voiceId: "kokoro.ef_dora", mode: "gpu", speed: 1, text: "¡Hola, Zarek!" });
+  if (expectCuda) {
+    assert.equal(gpu.ok, true);
+    assert.equal(gpu.result.provider, "CUDA");
+    assert.equal((await readFile(join(work, gpu.id + ".wav"))).subarray(0, 4).toString(), "RIFF");
+  } else {
+    assert.equal(gpu.error, "gpu_unavailable");
+  }
+  const piperGpu = await request("loadVoice", { voiceId: "piper.ald", mode: "gpu" });
+  assert.equal(piperGpu.error, "gpu_unavailable");
+  if (expectCuda && voices.some(voice => voice.id === "piper.ald" && voice.installed)) {
+    const piper = await request("synthesize", { voiceId: "piper.ald", mode: "cpu", speed: 1, text: "¡Hola, Zarek!" });
+    assert.equal(piper.ok, true);
+    assert.equal(piper.result.provider, "CPU");
+    assert.equal((await readFile(join(work, piper.id + ".wav"))).subarray(0, 4).toString(), "RIFF");
+  }
   assert.equal((await request("shutdown", {})).ok, true);
   assert.equal(await close, 0);
   console.log("PASS: solicitudes/respuestas IPC, rechazo de versión, WAV y cierre");

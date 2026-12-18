@@ -61,10 +61,11 @@ def request(raw):
 
 
 class Server:
-    def __init__(self, catalog, output, network_guard):
+    def __init__(self, catalog, output, network_guard, cuda_requested=False):
         self.catalog = catalog
         self.output = output
         self.engines = {"kokoro": KokoroEngine(catalog), "piper": PiperEngine(catalog, network_guard)}
+        self.cuda_ready = cuda_requested and self.engines["kokoro"].probe_cuda()
         self.executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
         self.gate = threading.Lock()
         self.pipe = threading.Lock()
@@ -87,7 +88,7 @@ class Server:
         if op == "listEngines":
             return [{"id": name, "available": self.catalog.installed_engine(name)} for name in self.engines]
         if op in ("initialize", "getCapabilities"):
-            return {"python": sys.version.split()[0], "pid": os.getpid(), "providers": ["CPU"],
+            return {"python": sys.version.split()[0], "pid": os.getpid(), "providers": ["CPU", "CUDA"] if self.cuda_ready else ["CPU"],
                     "maxText": MAX_TEXT, "highQuality": self.catalog.present("kokoro-v1.0.onnx")}
         if op == "getMetrics":
             with self.gate:
@@ -159,9 +160,9 @@ class Server:
     def voice_operation(self, op, args, path, temp, stop):
         voice = self.catalog.find(args["voiceId"])
         mode = args["mode"]
-        if mode == "gpu":
-            raise VoiceFault("gpu_unavailable")
         engine_name = voice["engine"]
+        if mode == "gpu" and (not self.cuda_ready or engine_name != "kokoro"):
+            raise VoiceFault("gpu_unavailable")
         if self.last_used and self.last_used != engine_name:
             self.engines[self.last_used].unload()
         self.last_used = engine_name
@@ -214,7 +215,8 @@ def main():
     output = args.output.resolve(strict=True)
     if args.output.is_symlink() or not stat.S_ISDIR(output.stat().st_mode):
         raise VoiceFault("audio_path")
-    server = Server(Catalog(args.manifest, args.models), output, guard)
+    server = Server(Catalog(args.manifest, args.models), output, guard,
+                    cuda_requested=os.environ.get("ZAREK_VOICE_CUDA") == "1")
     try:
         while raw := sys.stdin.buffer.readline(MAX_LINE + 1):
             if len(raw) > MAX_LINE:

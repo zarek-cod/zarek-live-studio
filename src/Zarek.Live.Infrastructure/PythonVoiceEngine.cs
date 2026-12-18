@@ -71,8 +71,11 @@ public sealed class PythonVoiceEngine : IVoiceEngine
             var generation = response.GetProperty("synthesisMs").GetDouble();
             if (!double.IsFinite(seconds) || seconds <= 0 || !double.IsFinite(generation) || generation < 0)
                 throw new VoiceFailure("audio_invalid");
+            var provider = response.TryGetProperty("provider", out var value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString() : null;
             return new(request.VoiceId, response.GetProperty("engine").GetString() ?? "", data, seconds, generation,
-                OptionalNumber(response, "loadMs"), OptionalNumber(response, "firstChunkMs"));
+                OptionalNumber(response, "loadMs"), OptionalNumber(response, "firstChunkMs"),
+                Provider: provider is "CPU" or "CUDA" ? provider : "");
         }
         catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException)
         {
