@@ -1,0 +1,4538 @@
+{
+  "version": 1,
+  "verifiedAt": "2026-12-18",
+  "entries": [
+    {
+      "id": "dragon-ball-goku",
+      "name": "Goku",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Son Goku",
+        "Gokú"
+      ],
+      "models": [
+        {
+          "id": "dragon-ball-goku-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Son Goku",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "500 épocas",
+          "format": null,
+          "author": "Ezarot",
+          "publisher": null,
+          "sourceOriginal": "Google Drive (enlace consignado en la ficha)",
+          "sourceUrl": "https://voice-models.com/model/99V",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "dragon-ball-vegeta",
+      "name": "Vegeta",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "dragon-ball-vegeta-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Vegeta",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "500 épocas",
+          "format": null,
+          "author": "Ezarot",
+          "publisher": null,
+          "sourceOriginal": "Google Drive (enlace consignado en la ficha)",
+          "sourceUrl": "https://new.voice-models.com/model/9aB",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "dragon-ball-gohan",
+      "name": "Gohan",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Son Gohan"
+      ],
+      "models": [
+        {
+          "id": "dragon-ball-gohan-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Son Gohan adulto",
+          "trainingLanguage": null,
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "130 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "juuxn",
+          "sourceOriginal": "Hugging Face, juuxn/RVCModels",
+          "sourceUrl": "https://huggingface.co/juuxn/RVCModels/commits/644a3adcd8c2f2d18957ee61689651c1393e51d8?p=11",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "El historial identifica el nombre del archivo y atribuye la interpretación a Luis Mendoza. No documenta idioma, licencia ni titularidad."
+        }
+      ]
+    },
+    {
+      "id": "dragon-ball-goten",
+      "name": "Goten",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Son Goten"
+      ]
+    },
+    {
+      "id": "dragon-ball-trunks",
+      "name": "Trunks",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "dragon-ball-piccolo",
+      "name": "Piccolo",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Pícoro"
+      ],
+      "models": [
+        {
+          "id": "dragon-ball-piccolo-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Piccolo",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "250 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Goshujin",
+          "sourceOriginal": "Hugging Face, Goshujin/GoshujinRVC",
+          "sourceUrl": "https://voice-models.com/model/1ec",
+          "sourceStatus": "indexedOnly",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha indexada declara cinco minutos de audio de un videojuego. La ficha no se pudo reabrir desde la herramienta de investigación."
+        }
+      ]
+    },
+    {
+      "id": "dragon-ball-broly",
+      "name": "Broly",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Broli"
+      ]
+    },
+    {
+      "id": "dragon-ball-freezer",
+      "name": "Freezer",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Frieza"
+      ]
+    },
+    {
+      "id": "dragon-ball-cell",
+      "name": "Cell",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Célula"
+      ]
+    },
+    {
+      "id": "dragon-ball-majin-buu",
+      "name": "Majin Buu",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "dragon-ball-goku-black",
+      "name": "Goku Black",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Black Goku"
+      ],
+      "models": [
+        {
+          "id": "dragon-ball-goku-black-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Goku Black",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "500 épocas",
+          "format": null,
+          "author": "Ezarot",
+          "publisher": null,
+          "sourceOriginal": "Google Drive (enlace consignado en la ficha)",
+          "sourceUrl": "https://new.voice-models.com/model/9au",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "dragon-ball-zamasu",
+      "name": "Zamasu",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "dragon-ball-bills",
+      "name": "Bills",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Beerus",
+        "Dios de la Destrucción"
+      ]
+    },
+    {
+      "id": "dragon-ball-whis",
+      "name": "Whis",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "dragon-ball-jiren",
+      "name": "Jiren",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "dragon-ball-krilin",
+      "name": "Krilin",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Kuririn",
+        "Krillin"
+      ]
+    },
+    {
+      "id": "dragon-ball-bulma",
+      "name": "Bulma",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Buruma"
+      ]
+    },
+    {
+      "id": "dragon-ball-androide-18",
+      "name": "Androide 18",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Android 18"
+      ]
+    },
+    {
+      "id": "dragon-ball-androide-17",
+      "name": "Androide 17",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Android 17"
+      ]
+    },
+    {
+      "id": "dragon-ball-gogeta",
+      "name": "Gogeta",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "dragon-ball-vegito",
+      "name": "Vegito",
+      "franchise": "Dragon Ball",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Vegetto"
+      ]
+    },
+    {
+      "id": "spy-x-family-anya-forger",
+      "name": "Anya Forger",
+      "franchise": "SPY x FAMILY",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "spy-x-family-anya-forger-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Anya Forger",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "Ov2, RMVPE, 200 épocas",
+          "format": "ZIP",
+          "author": "Cuenta de Discord indicada en la ficha",
+          "publisher": "Voxelcraft",
+          "sourceOriginal": "Hugging Face, Voxelcraft/AIModels",
+          "sourceUrl": "https://voice-models.com/model/1qZgJqGC1A6",
+          "sourceStatus": "sourceUnavailable",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha declara ~3:04 min de audio extraído del anime y marca el enlace original como 404. El enlace alternativo no se descargó ni se verificó."
+        }
+      ]
+    },
+    {
+      "id": "spy-x-family-yor-forger",
+      "name": "Yor Forger",
+      "franchise": "SPY x FAMILY",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Yor Briar",
+        "Thorn Princess"
+      ],
+      "models": [
+        {
+          "id": "spy-x-family-yor-forger-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Yor Briar",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "Ov2, RMVPE, 400 épocas",
+          "format": "ZIP",
+          "author": "Cuenta de Discord indicada en la ficha",
+          "publisher": "Voxelcraft",
+          "sourceOriginal": "Hugging Face, Voxelcraft/AIModels",
+          "sourceUrl": "https://voice-models.com/model/1qSMbVVgTU2",
+          "sourceStatus": "sourceUnavailable",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha declara ~3:23 min de audio extraído del anime y marca el enlace original como 404. El enlace alternativo no se descargó ni se verificó."
+        }
+      ]
+    },
+    {
+      "id": "spy-x-family-loid-forger",
+      "name": "Loid Forger",
+      "franchise": "SPY x FAMILY",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Twilight"
+      ],
+      "models": [
+        {
+          "id": "spy-x-family-loid-forger-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Loid Forger",
+          "trainingLanguage": "id-ID",
+          "regionalVariant": "Indonesia",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "Ov2, RMVPE, 300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "ABF54",
+          "sourceOriginal": "Hugging Face, ABF54/ABFRVC",
+          "sourceUrl": "https://voice-models.com/model/1rxMpXlJy2R",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "spy-x-family-becky-blackbell",
+      "name": "Becky Blackbell",
+      "franchise": "SPY x FAMILY",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "spy-x-family-damian-desmond",
+      "name": "Damian Desmond",
+      "franchise": "SPY x FAMILY",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "spy-x-family-yuri-briar",
+      "name": "Yuri Briar",
+      "franchise": "SPY x FAMILY",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "spy-x-family-fiona-frost",
+      "name": "Fiona Frost",
+      "franchise": "SPY x FAMILY",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Nightfall"
+      ]
+    },
+    {
+      "id": "spy-x-family-franky-franklin",
+      "name": "Franky Franklin",
+      "franchise": "SPY x FAMILY",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "spy-x-family-narrador",
+      "name": "Narrador",
+      "franchise": "SPY x FAMILY",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "naruto-boruto-naruto-uzumaki",
+      "name": "Naruto Uzumaki",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "naruto-boruto-naruto-uzumaki-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Naruto Uzumaki",
+          "trainingLanguage": "es-ES",
+          "regionalVariant": "España",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": null,
+          "training": "RMVPE, 300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Gonzaluigi",
+          "sourceOriginal": "Hugging Face, Gonzaluigi/Modelos-RVC-Castellano",
+          "sourceUrl": "https://huggingface.co/Gonzaluigi/Modelos-RVC-Castellano/tree/855259057c92e87f31f269f2bf199779d106e07f",
+          "sourceStatus": "metadataListed",
+          "sizeReported": "103 MB",
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "El árbol y el nombre del archivo indican castellano y RMVPE; la versión de RVC no consta en esa ficha. La etiqueta de seguridad de la plataforma no sustituye una validación local."
+        }
+      ]
+    },
+    {
+      "id": "naruto-boruto-sasuke-uchiha",
+      "name": "Sasuke Uchiha",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "naruto-boruto-sakura-haruno",
+      "name": "Sakura Haruno",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "naruto-boruto-sakura-haruno-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Sakura Haruno",
+          "trainingLanguage": "id-ID",
+          "regionalVariant": "Indonesia",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": null,
+          "format": null,
+          "author": null,
+          "publisher": null,
+          "sourceOriginal": null,
+          "sourceUrl": "https://voice-models.com/model/1yxINrMB7q9",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "naruto-boruto-kakashi-hatake",
+      "name": "Kakashi Hatake",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "naruto-boruto-itachi-uchiha",
+      "name": "Itachi Uchiha",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "naruto-boruto-madara-uchiha",
+      "name": "Madara Uchiha",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "naruto-boruto-madara-uchiha-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Madara Uchiha",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "EthanRhys",
+          "sourceOriginal": "Hugging Face, EthanRhys/Madara-Uchiha-SL",
+          "sourceUrl": "https://voice-models.com/model/9nT",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha atribuye el audio de origen a un videojuego de la franquicia. Solo se consultó la ficha pública."
+        }
+      ]
+    },
+    {
+      "id": "naruto-boruto-obito-uchiha",
+      "name": "Obito Uchiha",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Tobi"
+      ]
+    },
+    {
+      "id": "naruto-boruto-pain",
+      "name": "Pain",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Pein"
+      ]
+    },
+    {
+      "id": "naruto-boruto-hinata-hyuga",
+      "name": "Hinata Hyuga",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Hinata Hyūga"
+      ]
+    },
+    {
+      "id": "naruto-boruto-gaara",
+      "name": "Gaara",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "naruto-boruto-jiraiya",
+      "name": "Jiraiya",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "naruto-boruto-orochimaru",
+      "name": "Orochimaru",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "naruto-boruto-orochimaru-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Orochimaru",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "250 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "AIMANJP",
+          "sourceOriginal": "Hugging Face, AIMANJP/KazuhikoInoue",
+          "sourceUrl": "https://voice-models.com/model/1lHNqYCswZ0",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "naruto-boruto-minato-namikaze",
+      "name": "Minato Namikaze",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "naruto-boruto-shikamaru-nara",
+      "name": "Shikamaru Nara",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Shikamaru"
+      ]
+    },
+    {
+      "id": "naruto-boruto-boruto-uzumaki",
+      "name": "Boruto Uzumaki",
+      "franchise": "Naruto y Boruto",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "demon-slayer-tanjiro-kamado",
+      "name": "Tanjiro Kamado",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Tanjirō Kamado"
+      ],
+      "models": [
+        {
+          "id": "demon-slayer-tanjiro-kamado-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Tanjirō Kamado",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "Ov2 Super, RMVPE, 300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "RegalHyperus",
+          "sourceOriginal": "Hugging Face, RegalHyperus/requested-rvc-models",
+          "sourceUrl": "https://voice-models.com/model/1sAKtExoYZw",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "demon-slayer-nezuko-kamado",
+      "name": "Nezuko Kamado",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "demon-slayer-nezuko-kamado-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Nezuko Kamado",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 280 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Ms-Rose18",
+          "sourceOriginal": "Hugging Face, Ms-Rose18/NezukoKamado",
+          "sourceUrl": "https://voice-models.com/model/1nIcvxAAWBH",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha declara ~1:42 min de diálogo obtenido de episodios del anime."
+        }
+      ]
+    },
+    {
+      "id": "demon-slayer-zenitsu-agatsuma",
+      "name": "Zenitsu Agatsuma",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "demon-slayer-inosuke-hashibira",
+      "name": "Inosuke Hashibira",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "demon-slayer-kyojuro-rengoku",
+      "name": "Kyojuro Rengoku",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Kyōjurō Rengoku"
+      ]
+    },
+    {
+      "id": "demon-slayer-giyu-tomioka",
+      "name": "Giyu Tomioka",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Giyū Tomioka"
+      ]
+    },
+    {
+      "id": "demon-slayer-shinobu-kocho",
+      "name": "Shinobu Kocho",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Shinobu Kochō"
+      ]
+    },
+    {
+      "id": "demon-slayer-mitsuri-kanroji",
+      "name": "Mitsuri Kanroji",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "demon-slayer-mitsuri-kanroji-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Mitsuri Kanroji",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "350 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Mitsuri-Kanroji",
+          "sourceUrl": "https://voice-models.com/model/1npgbFs1sXw",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "demon-slayer-muichiro-tokito",
+      "name": "Muichiro Tokito",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Muichirō Tokitō"
+      ]
+    },
+    {
+      "id": "demon-slayer-tengen-uzui",
+      "name": "Tengen Uzui",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "demon-slayer-muzan-kibutsuji",
+      "name": "Muzan Kibutsuji",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "demon-slayer-muzan-kibutsuji-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Muzan Kibutsuji",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 500 épocas",
+          "format": null,
+          "author": null,
+          "publisher": null,
+          "sourceOriginal": "Perfil social consignado en la ficha",
+          "sourceUrl": "https://voice-models.com/model/1osYHO5M51c",
+          "sourceStatus": "sourceUnavailable",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha remite a un perfil social. No se corroboró un paquete descargable."
+        }
+      ]
+    },
+    {
+      "id": "demon-slayer-akaza",
+      "name": "Akaza",
+      "franchise": "Demon Slayer",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "demon-slayer-akaza-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Akaza",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "150 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "lol4232",
+          "sourceOriginal": "Hugging Face, lol4232/akaza",
+          "sourceUrl": "https://voice-models.com/model/1nrti4qk1VD",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "jujutsu-kaisen-satoru-gojo",
+      "name": "Satoru Gojo",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Satoru Gojō"
+      ],
+      "models": [
+        {
+          "id": "jujutsu-kaisen-satoru-gojo-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Satoru Gojō",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "600 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Satoru-Gojo",
+          "sourceUrl": "https://voice-models.com/model/1ntfr5panFt",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "jujutsu-kaisen-yuji-itadori",
+      "name": "Yuji Itadori",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Yūji Itadori"
+      ],
+      "models": [
+        {
+          "id": "jujutsu-kaisen-yuji-itadori-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Yūji Itadori",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "TITAN, RMVPE, 400 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Sam846",
+          "sourceOriginal": "Hugging Face, Sam846/My_Models",
+          "sourceUrl": "https://voice-models.com/model/1vNSZBXLtJ1",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha declara 6:11 min de audio de entrenamiento."
+        }
+      ]
+    },
+    {
+      "id": "jujutsu-kaisen-ryomen-sukuna",
+      "name": "Ryomen Sukuna",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Ryōmen Sukuna"
+      ],
+      "models": [
+        {
+          "id": "jujutsu-kaisen-ryomen-sukuna-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Ryōmen Sukuna",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "TITAN, RMVPE, 400 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Sam846",
+          "sourceOriginal": "Hugging Face, Sam846/My_Models",
+          "sourceUrl": "https://voice-models.com/model/1yezxRIinRb",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha declara 4:38 min de audio de entrenamiento."
+        }
+      ]
+    },
+    {
+      "id": "jujutsu-kaisen-megumi-fushiguro",
+      "name": "Megumi Fushiguro",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "jujutsu-kaisen-nobara-kugisaki",
+      "name": "Nobara Kugisaki",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "jujutsu-kaisen-yuta-okkotsu",
+      "name": "Yuta Okkotsu",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Yūta Okkotsu"
+      ],
+      "models": [
+        {
+          "id": "jujutsu-kaisen-yuta-okkotsu-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Yūta Okkotsu",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "600 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Yuta-Okkotsu",
+          "sourceUrl": "https://voice-models.com/model/1nuc6BDg2Dr",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "jujutsu-kaisen-maki-zenin",
+      "name": "Maki Zenin",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Maki Zen'in"
+      ]
+    },
+    {
+      "id": "jujutsu-kaisen-toji-fushiguro",
+      "name": "Toji Fushiguro",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Tōji Fushiguro"
+      ],
+      "models": [
+        {
+          "id": "jujutsu-kaisen-toji-fushiguro-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Tōji Fushiguro",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "400 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Toji-Fushiguro",
+          "sourceUrl": "https://voice-models.com/model/1nqAeDDuwe6",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "jujutsu-kaisen-suguru-geto",
+      "name": "Suguru Geto",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Suguru Getō"
+      ]
+    },
+    {
+      "id": "jujutsu-kaisen-kento-nanami",
+      "name": "Kento Nanami",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "jujutsu-kaisen-choso",
+      "name": "Choso",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Chōsō"
+      ],
+      "models": [
+        {
+          "id": "jujutsu-kaisen-choso-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Chōsō",
+          "trainingLanguage": null,
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "1.000 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "HyperDeath",
+          "sourceOriginal": "Hugging Face, HyperDeath/anything_except",
+          "sourceUrl": "https://voice-models.com/model/1pUET9b1k76",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "jujutsu-kaisen-mahito",
+      "name": "Mahito",
+      "franchise": "Jujutsu Kaisen",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "jujutsu-kaisen-mahito-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Mahito",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "600 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Mahito",
+          "sourceUrl": "https://voice-models.com/model/1nu8mt7uq9u",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "one-piece-monkey-d-luffy",
+      "name": "Monkey D. Luffy",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Luffy"
+      ],
+      "models": [
+        {
+          "id": "one-piece-monkey-d-luffy-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Monkey D. Luffy",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 300 épocas",
+          "format": null,
+          "author": null,
+          "publisher": null,
+          "sourceOriginal": null,
+          "sourceUrl": "https://voice-models.com/model/9VI",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha identifica el doblaje inglés de 4Kids."
+        }
+      ]
+    },
+    {
+      "id": "one-piece-roronoa-zoro",
+      "name": "Roronoa Zoro",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Zoro"
+      ],
+      "models": [
+        {
+          "id": "one-piece-roronoa-zoro-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Roronoa Zoro",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "TITAN, RMVPE, 500 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "kaya-kedi",
+          "sourceOriginal": "Hugging Face, kaya-kedi/ZoroJP-TITANPretrain",
+          "sourceUrl": "https://voice-models.com/model/1uzWGt6JWGF",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "one-piece-sanji",
+      "name": "Sanji",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Vinsmoke Sanji"
+      ],
+      "models": [
+        {
+          "id": "one-piece-sanji-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Vinsmoke Sanji",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "350 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Slkdow",
+          "sourceOriginal": "Hugging Face, Slkdow/Sanji",
+          "sourceUrl": "https://voice-models.com/model/1nK0UmY2JLT",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "one-piece-nami",
+      "name": "Nami",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "one-piece-nami-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Nami",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Gagetplay",
+          "sourceOriginal": "Hugging Face, Gagetplay/NamiRVC",
+          "sourceUrl": "https://voice-models.com/model/1ngkFIeXO3A",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "one-piece-nico-robin",
+      "name": "Nico Robin",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "one-piece-tony-tony-chopper",
+      "name": "Tony Tony Chopper",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Chopper"
+      ]
+    },
+    {
+      "id": "one-piece-usopp",
+      "name": "Usopp",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "one-piece-usopp-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Usopp",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "500 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "MemerOwO",
+          "sourceOriginal": "Hugging Face, MemerOwO/Ussop_JP",
+          "sourceUrl": "https://voice-models.com/model/1m8iVNadMmx",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "one-piece-brook",
+      "name": "Brook",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "one-piece-brook-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Brook",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "FrappeChan",
+          "sourceOriginal": "Hugging Face, FrappeChan/Brook_English",
+          "sourceUrl": "https://voice-models.com/model/b",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "one-piece-franky",
+      "name": "Franky",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "one-piece-jinbe",
+      "name": "Jinbe",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Jinbei"
+      ]
+    },
+    {
+      "id": "one-piece-portgas-d-ace",
+      "name": "Portgas D. Ace",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Ace"
+      ]
+    },
+    {
+      "id": "one-piece-shanks",
+      "name": "Shanks",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "one-piece-trafalgar-law",
+      "name": "Trafalgar Law",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Trafalgar D. Water Law"
+      ]
+    },
+    {
+      "id": "one-piece-gol-d-roger",
+      "name": "Gol D. Roger",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Gold Roger"
+      ]
+    },
+    {
+      "id": "one-piece-doflamingo",
+      "name": "Doflamingo",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Donquixote Doflamingo"
+      ]
+    },
+    {
+      "id": "one-piece-kaido",
+      "name": "Kaido",
+      "franchise": "One Piece",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Kaidō"
+      ]
+    },
+    {
+      "id": "attack-on-titan-eren-jaeger",
+      "name": "Eren Jaeger",
+      "franchise": "Attack on Titan",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Eren Yeager"
+      ],
+      "models": [
+        {
+          "id": "attack-on-titan-eren-jaeger-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Eren Yeager",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "600 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/ErenS1-3",
+          "sourceUrl": "https://voice-models.com/model/1nzc92fP5wB",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "Ficha correspondiente a temporadas 1–3."
+        },
+        {
+          "id": "attack-on-titan-eren-jaeger-model-2",
+          "status": "permissionsUnverified",
+          "originalName": "Eren Yeager",
+          "trainingLanguage": "ru",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "Harvest, 500 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "FodyWalker",
+          "sourceOriginal": "Hugging Face, FodyWalker/Models",
+          "sourceUrl": "https://voice-models.com/model/1m9tnddcMzw",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "Ficha correspondiente al doblaje ruso de temporadas 1–3."
+        }
+      ]
+    },
+    {
+      "id": "attack-on-titan-mikasa-ackerman",
+      "name": "Mikasa Ackerman",
+      "franchise": "Attack on Titan",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "attack-on-titan-mikasa-ackerman-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Mikasa Ackerman",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "600 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Mikasa-Ackerman",
+          "sourceUrl": "https://voice-models.com/model/1nupqZLonGU",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "attack-on-titan-armin-arlert",
+      "name": "Armin Arlert",
+      "franchise": "Attack on Titan",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "attack-on-titan-armin-arlert-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Armin Arlert",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "600 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Armin-Arlert",
+          "sourceUrl": "https://voice-models.com/model/1nzgHiBFqhq",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "attack-on-titan-levi-ackerman",
+      "name": "Levi Ackerman",
+      "franchise": "Attack on Titan",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "attack-on-titan-levi-ackerman-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Levi Ackerman",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "600 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Levi",
+          "sourceUrl": "https://voice-models.com/model/1nu5jgvYh24",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "attack-on-titan-erwin-smith",
+      "name": "Erwin Smith",
+      "franchise": "Attack on Titan",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "attack-on-titan-hange-zoe",
+      "name": "Hange Zoe",
+      "franchise": "Attack on Titan",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Hange Zoë"
+      ]
+    },
+    {
+      "id": "attack-on-titan-reiner-braun",
+      "name": "Reiner Braun",
+      "franchise": "Attack on Titan",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "attack-on-titan-zeke-jaeger",
+      "name": "Zeke Jaeger",
+      "franchise": "Attack on Titan",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Zeke Yeager"
+      ]
+    },
+    {
+      "id": "attack-on-titan-sasha-braus",
+      "name": "Sasha Braus",
+      "franchise": "Attack on Titan",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "my-hero-academia-izuku-midoriya",
+      "name": "Izuku Midoriya",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Deku"
+      ],
+      "models": [
+        {
+          "id": "my-hero-academia-izuku-midoriya-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Izuku Midoriya",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "114 épocas",
+          "format": "ZIP",
+          "author": "SnazzyArtist22",
+          "publisher": "SnazzyArtist22",
+          "sourceOriginal": "Hugging Face, SnazzyArtist22/IzukuMidoriya",
+          "sourceUrl": "https://voice-models.com/model/8Si",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        },
+        {
+          "id": "my-hero-academia-izuku-midoriya-model-2",
+          "status": "permissionsUnverified",
+          "originalName": "Izuku Midoriya",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "100 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "BigGuy635",
+          "sourceOriginal": "Hugging Face, BigGuy635/MHA",
+          "sourceUrl": "https://voice-models.com/model/1lJGgth0kiQ",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "my-hero-academia-katsuki-bakugo",
+      "name": "Katsuki Bakugo",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Katsuki Bakugō"
+      ],
+      "models": [
+        {
+          "id": "my-hero-academia-katsuki-bakugo-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Katsuki Bakugō",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "400 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "AIMan2001",
+          "sourceOriginal": "Hugging Face, AIMan2001/Bakugo",
+          "sourceUrl": "https://voice-models.com/model/1py1WWvhWGF",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "my-hero-academia-shoto-todoroki",
+      "name": "Shoto Todoroki",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Shōto Todoroki"
+      ]
+    },
+    {
+      "id": "my-hero-academia-all-might",
+      "name": "All Might",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Toshinori Yagi"
+      ]
+    },
+    {
+      "id": "my-hero-academia-ochaco-uraraka",
+      "name": "Ochaco Uraraka",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "my-hero-academia-shota-aizawa",
+      "name": "Shota Aizawa",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Shōta Aizawa",
+        "Eraser Head"
+      ]
+    },
+    {
+      "id": "my-hero-academia-endeavor",
+      "name": "Endeavor",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Enji Todoroki"
+      ]
+    },
+    {
+      "id": "my-hero-academia-hawks",
+      "name": "Hawks",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "my-hero-academia-dabi",
+      "name": "Dabi",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "my-hero-academia-himiko-toga",
+      "name": "Himiko Toga",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "my-hero-academia-tomura-shigaraki",
+      "name": "Tomura Shigaraki",
+      "franchise": "My Hero Academia",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "pokemon-ash-ketchum",
+      "name": "Ash Ketchum",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Satoshi"
+      ],
+      "models": [
+        {
+          "id": "pokemon-ash-ketchum-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Satoshi",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "KLM 4.1, RMVPE, 500 épocas",
+          "format": null,
+          "author": null,
+          "publisher": null,
+          "sourceOriginal": null,
+          "sourceUrl": "https://voice-models.com/model/1vhOSlk6N2x",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "pokemon-misty",
+      "name": "Misty",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Kasumi"
+      ]
+    },
+    {
+      "id": "pokemon-brock",
+      "name": "Brock",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Takeshi"
+      ]
+    },
+    {
+      "id": "pokemon-jessie",
+      "name": "Jessie",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Musashi"
+      ]
+    },
+    {
+      "id": "pokemon-james",
+      "name": "James",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Kojirō"
+      ]
+    },
+    {
+      "id": "pokemon-meowth",
+      "name": "Meowth",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Nyarth"
+      ]
+    },
+    {
+      "id": "pokemon-serena",
+      "name": "Serena",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "pokemon-serena-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Serena",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "350 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Slkdow",
+          "sourceOriginal": "Hugging Face, Slkdow/Sanji",
+          "sourceUrl": "https://voice-models.com/model/1nSWqYfnGWl",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "pokemon-dawn",
+      "name": "Dawn",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Hikari"
+      ],
+      "models": [
+        {
+          "id": "pokemon-dawn-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Hikari",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "CREPE, 300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Tre2003",
+          "sourceOriginal": "Hugging Face, Tre2003/Dawnv2",
+          "sourceUrl": "https://voice-models.com/model/1m5sJOtxsgA",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "pokemon-liko",
+      "name": "Liko",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "pokemon-profesor-oak",
+      "name": "Profesor Oak",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Professor Oak"
+      ]
+    },
+    {
+      "id": "pokemon-narrador",
+      "name": "Narrador",
+      "franchise": "Pokémon",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "death-note-light-yagami",
+      "name": "Light Yagami",
+      "franchise": "Death Note",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Kira"
+      ],
+      "models": [
+        {
+          "id": "death-note-light-yagami-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Light Yagami",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 200 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Goldeath",
+          "sourceOriginal": "Hugging Face, Goldeath/NYGMA",
+          "sourceUrl": "https://voice-models.com/model/1xeMtcV8cIp",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": 48000,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "death-note-l",
+      "name": "L",
+      "franchise": "Death Note",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "L Lawliet"
+      ],
+      "models": [
+        {
+          "id": "death-note-l-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "L Lawliet",
+          "trainingLanguage": null,
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "blxsss",
+          "sourceOriginal": "Hugging Face, blxsss/BlxssRVC",
+          "sourceUrl": "https://voice-models.com/model/1kZLMGLYNcy",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "death-note-ryuk",
+      "name": "Ryuk",
+      "franchise": "Death Note",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "death-note-ryuk-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Ryuk",
+          "trainingLanguage": null,
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "350 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "blxsss",
+          "sourceOriginal": "Hugging Face, blxsss/BlxssRVC",
+          "sourceUrl": "https://voice-models.com/model/1l0WT38k34K",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "death-note-misa-amane",
+      "name": "Misa Amane",
+      "franchise": "Death Note",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "death-note-misa-amane-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Misa Amane",
+          "trainingLanguage": null,
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": null,
+          "training": "RMVPE, 450 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Homiebear",
+          "sourceOriginal": "Hugging Face, Homiebear/MisaAmane_450e_7650s",
+          "sourceUrl": "https://voice-models.com/model/1Lfw4C5f9KT",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "death-note-near",
+      "name": "Near",
+      "franchise": "Death Note",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "death-note-mello",
+      "name": "Mello",
+      "franchise": "Death Note",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "one-punch-man-saitama",
+      "name": "Saitama",
+      "franchise": "One Punch Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "one-punch-man-genos",
+      "name": "Genos",
+      "franchise": "One Punch Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "one-punch-man-tatsumaki",
+      "name": "Tatsumaki",
+      "franchise": "One Punch Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "one-punch-man-fubuki",
+      "name": "Fubuki",
+      "franchise": "One Punch Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "one-punch-man-garou",
+      "name": "Garou",
+      "franchise": "One Punch Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Garō"
+      ]
+    },
+    {
+      "id": "one-punch-man-king",
+      "name": "King",
+      "franchise": "One Punch Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "one-punch-man-bang",
+      "name": "Bang",
+      "franchise": "One Punch Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Silver Fang"
+      ]
+    },
+    {
+      "id": "chainsaw-man-denji",
+      "name": "Denji",
+      "franchise": "Chainsaw Man",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "chainsaw-man-denji-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Denji",
+          "trainingLanguage": null,
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "500 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "HyperDeath",
+          "sourceOriginal": "Hugging Face, HyperDeath/Chainsaw_Man_Character_Model_AI_Pack",
+          "sourceUrl": "https://voice-models.com/model/1kQEPqRYQy4",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "chainsaw-man-power",
+      "name": "Power",
+      "franchise": "Chainsaw Man",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "chainsaw-man-power-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Power",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "GPT-SoVITS",
+          "engineVersion": null,
+          "training": "20 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Loren85",
+          "sourceOriginal": "Hugging Face, Loren85/Power-CWM-Jap-GPT",
+          "sourceUrl": "https://voice-models.com/model/1vfQee54nUU",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "chainsaw-man-makima",
+      "name": "Makima",
+      "franchise": "Chainsaw Man",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "chainsaw-man-makima-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Makima",
+          "trainingLanguage": "it-IT",
+          "regionalVariant": "Italia",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "Original Hifi, 300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Loren85",
+          "sourceOriginal": "Hugging Face, Loren85/Makima-Chainsawman-Ita-Dub",
+          "sourceUrl": "https://voice-models.com/model/1DBWS7lhQ43",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "chainsaw-man-aki-hayakawa",
+      "name": "Aki Hayakawa",
+      "franchise": "Chainsaw Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "chainsaw-man-kobeni-higashiyama",
+      "name": "Kobeni Higashiyama",
+      "franchise": "Chainsaw Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "chainsaw-man-himeno",
+      "name": "Himeno",
+      "franchise": "Chainsaw Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "chainsaw-man-pochita",
+      "name": "Pochita",
+      "franchise": "Chainsaw Man",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "bleach-ichigo-kurosaki",
+      "name": "Ichigo Kurosaki",
+      "franchise": "Bleach",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "bleach-ichigo-kurosaki-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Ichigo Kurosaki",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "200 épocas",
+          "format": null,
+          "author": null,
+          "publisher": null,
+          "sourceOriginal": "Google Drive (enlace consignado en la ficha)",
+          "sourceUrl": "https://voice-models.com/model/8Ol",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "bleach-rukia-kuchiki",
+      "name": "Rukia Kuchiki",
+      "franchise": "Bleach",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "bleach-rukia-kuchiki-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Rukia Kuchiki",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "200 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "StrawberryGremlin",
+          "sourceOriginal": "Hugging Face, StrawberryGremlin/Rukia-Kuchiki",
+          "sourceUrl": "https://voice-models.com/model/1lrXRA8pGXG",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "bleach-orihime-inoue",
+      "name": "Orihime Inoue",
+      "franchise": "Bleach",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "bleach-sosuke-aizen",
+      "name": "Sosuke Aizen",
+      "franchise": "Bleach",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Sōsuke Aizen"
+      ]
+    },
+    {
+      "id": "bleach-kenpachi-zaraki",
+      "name": "Kenpachi Zaraki",
+      "franchise": "Bleach",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "bleach-byakuya-kuchiki",
+      "name": "Byakuya Kuchiki",
+      "franchise": "Bleach",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "bleach-toshiro-hitsugaya",
+      "name": "Toshiro Hitsugaya",
+      "franchise": "Bleach",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Tōshirō Hitsugaya"
+      ]
+    },
+    {
+      "id": "hunter-x-hunter-gon-freecss",
+      "name": "Gon Freecss",
+      "franchise": "Hunter x Hunter",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "hunter-x-hunter-gon-freecss-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Gon Freecss",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "maximmoz",
+          "sourceOriginal": "Hugging Face, maximmoz/GonEnglishDub",
+          "sourceUrl": "https://voice-models.com/model/1lEA6URf9rA",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "hunter-x-hunter-killua-zoldyck",
+      "name": "Killua Zoldyck",
+      "franchise": "Hunter x Hunter",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "hunter-x-hunter-kurapika",
+      "name": "Kurapika",
+      "franchise": "Hunter x Hunter",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "hunter-x-hunter-leorio",
+      "name": "Leorio",
+      "franchise": "Hunter x Hunter",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Leorio Paradinight"
+      ]
+    },
+    {
+      "id": "hunter-x-hunter-hisoka",
+      "name": "Hisoka",
+      "franchise": "Hunter x Hunter",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Hisoka Morow"
+      ]
+    },
+    {
+      "id": "hunter-x-hunter-chrollo",
+      "name": "Chrollo",
+      "franchise": "Hunter x Hunter",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Chrollo Lucilfer"
+      ]
+    },
+    {
+      "id": "hunter-x-hunter-meruem",
+      "name": "Meruem",
+      "franchise": "Hunter x Hunter",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "black-clover-asta",
+      "name": "Asta",
+      "franchise": "Black Clover",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "black-clover-yuno",
+      "name": "Yuno",
+      "franchise": "Black Clover",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "black-clover-noelle-silva",
+      "name": "Noelle Silva",
+      "franchise": "Black Clover",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "black-clover-yami-sukehiro",
+      "name": "Yami Sukehiro",
+      "franchise": "Black Clover",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "black-clover-julius-novachrono",
+      "name": "Julius Novachrono",
+      "franchise": "Black Clover",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "black-clover-mereoleona",
+      "name": "Mereoleona",
+      "franchise": "Black Clover",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Mereoleona Vermillion"
+      ]
+    },
+    {
+      "id": "solo-leveling-sung-jinwoo",
+      "name": "Sung Jinwoo",
+      "franchise": "Solo Leveling",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Sung Jin-woo"
+      ],
+      "models": [
+        {
+          "id": "solo-leveling-sung-jinwoo-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Sung Jin-woo",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "Ov2, RMVPE, 150 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Cauthess",
+          "sourceOriginal": "Hugging Face, Cauthess/SungJinWoo",
+          "sourceUrl": "https://voice-models.com/model/1t9BAIjwwf8",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": 32000,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "solo-leveling-cha-hae-in",
+      "name": "Cha Hae-In",
+      "franchise": "Solo Leveling",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "solo-leveling-yoo-jinho",
+      "name": "Yoo Jinho",
+      "franchise": "Solo Leveling",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Yoo Jin-ho"
+      ]
+    },
+    {
+      "id": "solo-leveling-go-gunhee",
+      "name": "Go Gunhee",
+      "franchise": "Solo Leveling",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Go Gun-hee"
+      ]
+    },
+    {
+      "id": "solo-leveling-choi-jong-in",
+      "name": "Choi Jong-In",
+      "franchise": "Solo Leveling",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "frieren-frieren",
+      "name": "Frieren",
+      "franchise": "Frieren",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "frieren-frieren-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Frieren",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "Mangio-CREPE, 150 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "reddrumm",
+          "sourceOriginal": "Hugging Face, reddrumm/RVCModels",
+          "sourceUrl": "https://voice-models.com/model/1qrb1wxDXJL",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "frieren-fern",
+      "name": "Fern",
+      "franchise": "Frieren",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "frieren-fern-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Fern",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "Mangio-CREPE, 272 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "reddrumm",
+          "sourceOriginal": "Hugging Face, reddrumm/RVCModels",
+          "sourceUrl": "https://voice-models.com/model/1qr9jqtGMCh",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        },
+        {
+          "id": "frieren-fern-model-2",
+          "status": "permissionsUnverified",
+          "originalName": "Fern",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Fern",
+          "sourceUrl": "https://voice-models.com/model/1nPCRL3AHVw",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "frieren-stark",
+      "name": "Stark",
+      "franchise": "Frieren",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "frieren-himmel",
+      "name": "Himmel",
+      "franchise": "Frieren",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "frieren-flamme",
+      "name": "Flamme",
+      "franchise": "Frieren",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "frieren-serie",
+      "name": "Serie",
+      "franchise": "Frieren",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "re-zero-subaru-natsuki",
+      "name": "Subaru Natsuki",
+      "franchise": "Re:Zero",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "re-zero-emilia",
+      "name": "Emilia",
+      "franchise": "Re:Zero",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "re-zero-emilia-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Emilia",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, KLMs7, 500 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "liilliliiiliil",
+          "sourceOriginal": "Hugging Face, liilliliiiliil/ReZERO_Emilia",
+          "sourceUrl": "https://voice-models.com/model/1tE4Oc3FPmm",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "re-zero-rem",
+      "name": "Rem",
+      "franchise": "Re:Zero",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "re-zero-rem-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Rem",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "600 épocas",
+          "format": null,
+          "author": null,
+          "publisher": null,
+          "sourceOriginal": "Google Drive (enlace consignado en la ficha)",
+          "sourceUrl": "https://voice-models.com/model/9bA",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "re-zero-ram",
+      "name": "Ram",
+      "franchise": "Re:Zero",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "re-zero-ram-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Ram",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "200 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "UltraNumberOne",
+          "sourceOriginal": "Hugging Face, UltraNumberOne/Miscellaneous",
+          "sourceUrl": "https://v2.voice-models.com/model/9vw",
+          "sourceStatus": "metadataListed",
+          "sizeReported": "91,7 MB",
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "re-zero-beatrice",
+      "name": "Beatrice",
+      "franchise": "Re:Zero",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "re-zero-echidna",
+      "name": "Echidna",
+      "franchise": "Re:Zero",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "re-zero-echidna-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Echidna",
+          "trainingLanguage": null,
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": null,
+          "engineVersion": null,
+          "training": null,
+          "format": "ZIP",
+          "author": null,
+          "publisher": "SANSSWEEP",
+          "sourceOriginal": "Hugging Face, SANSSWEEP/echidnarezero",
+          "sourceUrl": "https://voice-models.com/model/1lcNMQhKVeK",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "konosuba-kazuma",
+      "name": "Kazuma",
+      "franchise": "KonoSuba",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Kazuma Satō"
+      ],
+      "models": [
+        {
+          "id": "konosuba-kazuma-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Kazuma Satō",
+          "trainingLanguage": null,
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Raid41",
+          "sourceOriginal": "Hugging Face, Raid41/KonoSuba",
+          "sourceUrl": "https://voice-models.com/model/1mXjSZkFCvU",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "konosuba-aqua",
+      "name": "Aqua",
+      "franchise": "KonoSuba",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "konosuba-aqua-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Aqua",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "500 épocas",
+          "format": null,
+          "author": "Ezarot",
+          "publisher": null,
+          "sourceOriginal": "Google Drive (enlace consignado en la ficha)",
+          "sourceUrl": "https://voice-models.com/model/9av",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "konosuba-megumin",
+      "name": "Megumin",
+      "franchise": "KonoSuba",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "konosuba-megumin-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Megumin",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "600 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Megumin",
+          "sourceUrl": "https://voice-models.com/model/1nBmBpO7fRq",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "konosuba-darkness",
+      "name": "Darkness",
+      "franchise": "KonoSuba",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Lalatina"
+      ]
+    },
+    {
+      "id": "konosuba-yunyun",
+      "name": "Yunyun",
+      "franchise": "KonoSuba",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "blue-lock-yoichi-isagi",
+      "name": "Yoichi Isagi",
+      "franchise": "Blue Lock",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Yōichi Isagi"
+      ]
+    },
+    {
+      "id": "blue-lock-meguru-bachira",
+      "name": "Meguru Bachira",
+      "franchise": "Blue Lock",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "blue-lock-rin-itoshi",
+      "name": "Rin Itoshi",
+      "franchise": "Blue Lock",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "blue-lock-seishiro-nagi",
+      "name": "Seishiro Nagi",
+      "franchise": "Blue Lock",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Seishirō Nagi"
+      ]
+    },
+    {
+      "id": "blue-lock-shoei-barou",
+      "name": "Shoei Barou",
+      "franchise": "Blue Lock",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Shōei Barō"
+      ]
+    },
+    {
+      "id": "blue-lock-jinpachi-ego",
+      "name": "Jinpachi Ego",
+      "franchise": "Blue Lock",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "tokyo-ghoul-ken-kaneki",
+      "name": "Ken Kaneki",
+      "franchise": "Tokyo Ghoul",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "tokyo-ghoul-ken-kaneki-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Ken Kaneki",
+          "trainingLanguage": null,
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "350 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Ken-Kaneki",
+          "sourceUrl": "https://voice-models.com/model/1nobf3PtLlg",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "tokyo-ghoul-touka-kirishima",
+      "name": "Touka Kirishima",
+      "franchise": "Tokyo Ghoul",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Tōka Kirishima"
+      ]
+    },
+    {
+      "id": "tokyo-revengers-takemichi-hanagaki",
+      "name": "Takemichi Hanagaki",
+      "franchise": "Tokyo Revengers",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "tokyo-revengers-manjiro-sano",
+      "name": "Manjiro Sano",
+      "franchise": "Tokyo Revengers",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Mikey",
+        "Manjirō Sano"
+      ]
+    },
+    {
+      "id": "sword-art-online-kirito",
+      "name": "Kirito",
+      "franchise": "Sword Art Online",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Kazuto Kirigaya"
+      ]
+    },
+    {
+      "id": "sword-art-online-asuna",
+      "name": "Asuna",
+      "franchise": "Sword Art Online",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Asuna Yuuki"
+      ]
+    },
+    {
+      "id": "fairy-tail-natsu-dragneel",
+      "name": "Natsu Dragneel",
+      "franchise": "Fairy Tail",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "fairy-tail-lucy-heartfilia",
+      "name": "Lucy Heartfilia",
+      "franchise": "Fairy Tail",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "fairy-tail-lucy-heartfilia-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Lucy Heartfilia",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "600 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Kuma6",
+          "sourceOriginal": "Hugging Face, Kuma6/Lucy-Heartfilia",
+          "sourceUrl": "https://voice-models.com/model/1nCMynePzkI",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "fullmetal-alchemist-edward-elric",
+      "name": "Edward Elric",
+      "franchise": "Fullmetal Alchemist",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "fullmetal-alchemist-alphonse-elric",
+      "name": "Alphonse Elric",
+      "franchise": "Fullmetal Alchemist",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "seven-deadly-sins-meliodas",
+      "name": "Meliodas",
+      "franchise": "Los siete pecados capitales",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "seven-deadly-sins-meliodas-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Meliodas",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "200 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "SyberGen",
+          "sourceOriginal": "Hugging Face, SyberGen/SevenDeadlyVModels",
+          "sourceUrl": "https://voice-models.com/model/1mitiKXVhEH",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "seven-deadly-sins-ban",
+      "name": "Ban",
+      "franchise": "Los siete pecados capitales",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "saint-seiya-seiya-de-pegaso",
+      "name": "Seiya de Pegaso",
+      "franchise": "Los Caballeros del Zodiaco",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Pegasus Seiya"
+      ]
+    },
+    {
+      "id": "saint-seiya-shiryu-de-dragon",
+      "name": "Shiryu de Dragón",
+      "franchise": "Los Caballeros del Zodiaco",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Dragon Shiryū"
+      ]
+    },
+    {
+      "id": "yu-gi-oh-yugi-muto",
+      "name": "Yugi Muto",
+      "franchise": "Yu-Gi-Oh!",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Yūgi Mutō"
+      ],
+      "models": [
+        {
+          "id": "yu-gi-oh-yugi-muto-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Yūgi Mutō",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "EthanRhys",
+          "sourceOriginal": "Hugging Face, EthanRhys/Yugi-Muto",
+          "sourceUrl": "https://voice-models.com/model/9nQ",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "yu-gi-oh-seto-kaiba",
+      "name": "Seto Kaiba",
+      "franchise": "Yu-Gi-Oh!",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "yu-gi-oh-seto-kaiba-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Seto Kaiba",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "EthanRhys",
+          "sourceOriginal": "Hugging Face, EthanRhys/Seto-Kaiba",
+          "sourceUrl": "https://v2.voice-models.com/model/9pw",
+          "sourceStatus": "metadataListed",
+          "sizeReported": "103,8 MB",
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha atribuye el audio de origen a un videojuego de la franquicia."
+        }
+      ]
+    },
+    {
+      "id": "digimon-tai-kamiya",
+      "name": "Tai Kamiya",
+      "franchise": "Digimon",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Taichi Yagami"
+      ]
+    },
+    {
+      "id": "digimon-agumon",
+      "name": "Agumon",
+      "franchise": "Digimon",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "digimon-agumon-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Agumon",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 250 épocas",
+          "format": null,
+          "author": null,
+          "publisher": null,
+          "sourceOriginal": null,
+          "sourceUrl": "https://voice-models.com/model/8RZ",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "doraemon-doraemon",
+      "name": "Doraemon",
+      "franchise": "Doraemon",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "doraemon-doraemon-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Doraemon",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 350 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "WoomyPearl",
+          "sourceOriginal": "Hugging Face, WoomyPearl/RVC-Model-Palace",
+          "sourceUrl": "https://voice-models.com/model/1y2Aavf5Voq",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "doraemon-nobita-nobi",
+      "name": "Nobita Nobi",
+      "franchise": "Doraemon",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "doraemon-nobita-nobi-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Nobita Nobi",
+          "trainingLanguage": "it-IT",
+          "regionalVariant": "Italia",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "250 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "Canaglia",
+          "sourceOriginal": "Hugging Face, Canaglia/nobita",
+          "sourceUrl": "https://voice-models.com/model/1liRmXTRxOd",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "sailor-moon-usagi-tsukino",
+      "name": "Usagi Tsukino",
+      "franchise": "Sailor Moon",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Serena Tsukino",
+        "Sailor Moon"
+      ],
+      "models": [
+        {
+          "id": "sailor-moon-usagi-tsukino-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Usagi Tsukino",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 300 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "EthanRhys",
+          "sourceOriginal": "Hugging Face, EthanRhys/Sailor-Moon-RVC-Models",
+          "sourceUrl": "https://voice-models.com/model/9ym",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "Ficha de voz para canto. La aptitud para conversación no se evaluó."
+        }
+      ]
+    },
+    {
+      "id": "sailor-moon-mamoru-chiba",
+      "name": "Mamoru Chiba",
+      "franchise": "Sailor Moon",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Darien Chiba",
+        "Tuxedo Mask"
+      ]
+    },
+    {
+      "id": "inuyasha-inuyasha",
+      "name": "Inuyasha",
+      "franchise": "Inuyasha",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "InuYasha"
+      ],
+      "models": [
+        {
+          "id": "inuyasha-inuyasha-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "InuYasha",
+          "trainingLanguage": "es-419",
+          "regionalVariant": "Latinoamérica",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 350 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "WoomyPearl",
+          "sourceOriginal": "Hugging Face, WoomyPearl/RVC-Model-Palace",
+          "sourceUrl": "https://voice-models.com/model/1B11Cj2jjQW",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "inuyasha-kagome-higurashi",
+      "name": "Kagome Higurashi",
+      "franchise": "Inuyasha",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Aome Higurashi"
+      ],
+      "models": [
+        {
+          "id": "inuyasha-kagome-higurashi-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Kagome Higurashi",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "550 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "3m377",
+          "sourceOriginal": "Hugging Face, 3m377/Kagome",
+          "sourceUrl": "https://voice-models.com/model/1mm1LMOmxB8",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "mob-psycho-100-shigeo-kageyama",
+      "name": "Shigeo Kageyama",
+      "franchise": "Mob Psycho 100",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Mob"
+      ]
+    },
+    {
+      "id": "mob-psycho-100-arataka-reigen",
+      "name": "Arataka Reigen",
+      "franchise": "Mob Psycho 100",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "dr-stone-senku-ishigami",
+      "name": "Senku Ishigami",
+      "franchise": "Dr. Stone",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Senkū Ishigami"
+      ]
+    },
+    {
+      "id": "dr-stone-taiju-oki",
+      "name": "Taiju Oki",
+      "franchise": "Dr. Stone",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Taiju Ōki"
+      ]
+    },
+    {
+      "id": "dan-da-dan-momo-ayase",
+      "name": "Momo Ayase",
+      "franchise": "Dan Da Dan",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "dan-da-dan-ken-takakura",
+      "name": "Ken Takakura",
+      "franchise": "Dan Da Dan",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Okarun"
+      ]
+    },
+    {
+      "id": "kaiju-no-8-kafka-hibino",
+      "name": "Kafka Hibino",
+      "franchise": "Kaiju No. 8",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "kaiju-no-8-reno-ichikawa",
+      "name": "Reno Ichikawa",
+      "franchise": "Kaiju No. 8",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "oshi-no-ko-ai-hoshino",
+      "name": "Ai Hoshino",
+      "franchise": "Oshi no Ko",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "oshi-no-ko-ai-hoshino-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Ai Hoshino",
+          "trainingLanguage": "mul",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 5.000 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "MUSTAR",
+          "sourceOriginal": "Hugging Face, MUSTAR/Hoshino_Ai_U",
+          "sourceUrl": "https://voice-models.com/model/1nDfylnP5ke",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha menciona japonés, inglés y ruso. No informa qué proporción corresponde a cada idioma."
+        }
+      ]
+    },
+    {
+      "id": "oshi-no-ko-aqua-hoshino",
+      "name": "Aqua Hoshino",
+      "franchise": "Oshi no Ko",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "apothecary-diaries-maomao",
+      "name": "Maomao",
+      "franchise": "The Apothecary Diaries",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "apothecary-diaries-jinshi",
+      "name": "Jinshi",
+      "franchise": "The Apothecary Diaries",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "classroom-of-the-elite-kiyotaka-ayanokoji",
+      "name": "Kiyotaka Ayanokoji",
+      "franchise": "Classroom of the Elite",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Kiyotaka Ayanokōji"
+      ]
+    },
+    {
+      "id": "classroom-of-the-elite-suzune-horikita",
+      "name": "Suzune Horikita",
+      "franchise": "Classroom of the Elite",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "code-geass-lelouch-vi-britannia",
+      "name": "Lelouch vi Britannia",
+      "franchise": "Code Geass",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Lelouch Lamperouge"
+      ],
+      "models": [
+        {
+          "id": "code-geass-lelouch-vi-britannia-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Lelouch vi Britannia",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "RMVPE, 200 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "swagmaster69",
+          "sourceOriginal": "Hugging Face, swagmaster69/lelouch_1_rvc_v2",
+          "sourceUrl": "https://voice-models.com/model/1mts4xrQOm9",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "code-geass-suzaku-kururugi",
+      "name": "Suzaku Kururugi",
+      "franchise": "Code Geass",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "evangelion-shinji-ikari",
+      "name": "Shinji Ikari",
+      "franchise": "Evangelion",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "models": [
+        {
+          "id": "evangelion-shinji-ikari-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Shinji Ikari",
+          "trainingLanguage": "pt-BR",
+          "regionalVariant": "Brasil",
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": null,
+          "training": "~500 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "LonyGohan",
+          "sourceOriginal": "Hugging Face, LonyGohan/ShinjiShinji_Shinji_Ikari_RVC_AI_BR",
+          "sourceUrl": "https://huggingface.co/LonyGohan/ShinjiShinji_Shinji_Ikari_RVC_AI_BR",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": "openrail (etiqueta del publicador)",
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": "La ficha describe ~3:52 min de audio extraído de episodios del anime. La etiqueta de licencia del repositorio no acredita permisos del audio."
+        }
+      ]
+    },
+    {
+      "id": "evangelion-asuka-langley-soryu",
+      "name": "Asuka Langley Soryu",
+      "franchise": "Evangelion",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "Asuka Langley Sōryū"
+      ],
+      "models": [
+        {
+          "id": "evangelion-asuka-langley-soryu-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Asuka Langley Sōryū",
+          "trainingLanguage": null,
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "200 épocas",
+          "format": null,
+          "author": null,
+          "publisher": null,
+          "sourceOriginal": null,
+          "sourceUrl": "https://voice-models.com/model/1lQpQYG5BNG",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "id": "dragon-quest-dai-dai",
+      "name": "Dai",
+      "franchise": "Dragon Quest: La aventura de Dai",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "dragon-quest-dai-popp",
+      "name": "Popp",
+      "franchise": "Dragon Quest: La aventura de Dai",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Pop"
+      ]
+    },
+    {
+      "id": "haikyu-shoyo-hinata",
+      "name": "Shoyo Hinata",
+      "franchise": "Haikyuu!!",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Shōyō Hinata"
+      ]
+    },
+    {
+      "id": "haikyu-tobio-kageyama",
+      "name": "Tobio Kageyama",
+      "franchise": "Haikyuu!!",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false
+    },
+    {
+      "id": "jojos-bizarre-adventure-jotaro-kujo",
+      "name": "Jotaro Kujo",
+      "franchise": "JoJo's Bizarre Adventure",
+      "category": "anime",
+      "status": "noFound",
+      "installable": false,
+      "aliases": [
+        "Jōtarō Kūjō"
+      ]
+    },
+    {
+      "id": "jojos-bizarre-adventure-dio-brando",
+      "name": "Dio Brando",
+      "franchise": "JoJo's Bizarre Adventure",
+      "category": "anime",
+      "status": "permissionsUnverified",
+      "installable": false,
+      "aliases": [
+        "DIO"
+      ],
+      "models": [
+        {
+          "id": "jojos-bizarre-adventure-dio-brando-model-1",
+          "status": "permissionsUnverified",
+          "originalName": "Dio Brando",
+          "trainingLanguage": "en",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "200 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "REDACTEDREDACT",
+          "sourceOriginal": "Hugging Face, REDACTEDREDACT/DIOEnglish",
+          "sourceUrl": "https://voice-models.com/model/1pGWQIAwHbi",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        },
+        {
+          "id": "jojos-bizarre-adventure-dio-brando-model-2",
+          "status": "permissionsUnverified",
+          "originalName": "Dio Brando",
+          "trainingLanguage": "ja",
+          "regionalVariant": null,
+          "generationLanguage": null,
+          "engine": "RVC",
+          "engineVersion": "v2",
+          "training": "Harvest, 260 épocas",
+          "format": "ZIP",
+          "author": null,
+          "publisher": "SileExNT",
+          "sourceOriginal": "Hugging Face, SileExNT/Dio_Brando",
+          "sourceUrl": "https://voice-models.com/model/1mqyKJUBAwJ",
+          "sourceStatus": "metadataListed",
+          "sizeReported": null,
+          "sha256": null,
+          "sampleRateHz": null,
+          "license": null,
+          "permissions": "unverified",
+          "security": "unverified",
+          "compatibility": "notRun",
+          "verifiedAt": "2026-12-18",
+          "testResult": "NOT RUN",
+          "listeningEvaluation": "pending",
+          "notes": null
+        }
+      ]
+    }
+  ]
+}

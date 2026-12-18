@@ -5,7 +5,7 @@ namespace Zarek.Live.Core;
 public sealed class SpeechService : ISpeechService
 {
     private sealed record Job(Func<CancellationToken, Task> Work, CancellationToken Token);
-    private sealed record CacheKey(string Text, string Voice, VoiceMode Mode, int Volume, double Speed, int Pitch, bool Normalize);
+    private sealed record CacheKey(string Text, string Voice, string BaseVoice, VoiceMode Mode, int Volume, double Speed, int Pitch, bool Normalize);
     private const int CacheBytes = 24 * 1024 * 1024;
     private readonly Channel<Job> queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(8)
         { SingleReader = true, FullMode = BoundedChannelFullMode.Wait });
@@ -69,7 +69,9 @@ public sealed class SpeechService : ISpeechService
 
     private async Task<SpeechResult> Generate(SpeechRequest request, CancellationToken token)
     {
-        var key = new CacheKey(request.Text, request.VoiceId, request.Mode, request.Audio.Volume, request.Audio.Speed,
+        var cacheable = !request.VoiceId.StartsWith("preview.", StringComparison.Ordinal) &&
+            !request.VoiceId.StartsWith("custom.", StringComparison.Ordinal);
+        var key = new CacheKey(request.Text, request.VoiceId, request.BaseVoiceId, request.Mode, request.Audio.Volume, request.Audio.Speed,
             request.Audio.Pitch, request.Audio.Normalize);
         for (var node = cache.First; node is not null; node = node.Next)
         {
@@ -87,15 +89,16 @@ public sealed class SpeechService : ISpeechService
             var alternate = voices.FirstOrDefault(voice => voice.Engine == request.Fallback && voice.Installed);
             if (alternate is null) throw;
 
-            var mode = request.Mode == VoiceMode.Quality && !alternate.HighQuality ? VoiceMode.Auto : request.Mode;
-            result = await engine.GenerateAsync(request with { VoiceId = alternate.Id, Mode = mode }, token)
+            var mode = request.Mode == VoiceMode.Gpu || request.Mode == VoiceMode.Quality && !alternate.HighQuality
+                ? VoiceMode.Auto : request.Mode;
+            result = await engine.GenerateAsync(request with { VoiceId = alternate.Id, Mode = mode, BaseVoiceId = "" }, token)
                 .ConfigureAwait(false);
         }
         var data = audio.Process(result.Wav, request.Audio, token);
         result = result with { Wav = data };
 
         // A temporary failure should not turn the alternate voice into a cached answer for the preferred voice.
-        if (result.VoiceId == request.VoiceId && data.Length <= CacheBytes)
+        if (cacheable && result.VoiceId == request.VoiceId && data.Length <= CacheBytes)
         {
             while (bytes + data.Length > CacheBytes || cache.Count >= 32)
             {

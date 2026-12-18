@@ -1,6 +1,6 @@
 # Roadmap — seis fases
 
-Fase 01 cerrada con una muestra autorizada de TikTok LIVE y el tag `v0.1.0`. Fase 02 disponible para revisión como `0.2.0-preview`, con evaluación auditiva y aceptación del propietario pendientes.
+Fase 01 cerrada con una muestra autorizada de TikTok LIVE y el tag `v0.1.0`. Fase 02 en revisión como `0.2.1-preview`. El propietario confirmó 60 eventos procesados en una sesión real y queda la aceptación manual de la fase. Fase 03 se desarrolla como `0.3.0-preview` sobre el commit revisado del PR #2.
 
 | Fase | Versión prevista | Entregable | Criterio de aceptación |
 |---|---|---|---|

@@ -1,4 +1,6 @@
 import importlib.util
+import json
+import logging
 import os
 import queue
 import re
@@ -8,11 +10,14 @@ import threading
 import time
 import wave
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from catalog import VoiceFault
 from text import chunks
 
 MAX_WAV = 32 * 1024 * 1024
+CPU_PROVIDER = "CPUExecutionProvider"
+CUDA_PROVIDER = "CUDAExecutionProvider"
 NO_SOCKET_CODE = (
     "import sys\n"
     "def local_only(event, args):\n"
@@ -37,16 +42,42 @@ class KokoroEngine:
         self.instance = None
         self.loaded = None
 
-    def load(self, voice, mode):
+    def probe_cuda(self):
+        try:
+            import numpy as np
+            import onnxruntime as ort
+
+            if CUDA_PROVIDER not in ort.get_available_providers():
+                return False
+            ort.preload_dlls(directory="")
+            voice = self.catalog.find("kokoro.ef_dora")
+            with TemporaryDirectory(prefix="zarek-cuda-") as folder:
+                try:
+                    self.load(voice, "gpu", profile_prefix=Path(folder) / "ort")
+                    samples, rate = self.instance.create("Hola, Zarek.", voice["voice"], lang="es")
+                    profile = Path(self.instance.sess.end_profiling())
+                finally:
+                    self.unload()
+                events = json.loads(profile.read_text(encoding="utf-8"))
+                return (rate == voice["sampleRate"] and samples.size > 0 and np.isfinite(samples).all()
+                        and np.max(np.abs(samples)) >= 0.001
+                        and any(event.get("cat") == "Node" and event.get("args", {}).get("provider") == CUDA_PROVIDER
+                                for event in events))
+        except Exception as error:
+            logging.getLogger("zarek.voice").warning("cuda_probe_failed %s", type(error).__name__)
+            return False
+
+    def load(self, voice, mode, profile_prefix=None):
         if importlib.util.find_spec("kokoro_onnx") is None:
             raise VoiceFault("engine_missing")
         import onnxruntime as ort
         from kokoro_onnx import Kokoro
 
-        model = self.catalog.require(voice["qualityModel"] if mode == "quality" else voice["model"])
+        model = self.catalog.require(voice["qualityModel"] if mode in ("quality", "gpu") else voice["model"])
         styles = self.catalog.require(voice["auxiliary"])
         threads = 2 if mode == "gaming" else min(4 if mode == "auto" else 8, os.cpu_count() or 1)
-        key = (model, model.stat().st_mtime_ns, styles.stat().st_mtime_ns, threads)
+        provider = CUDA_PROVIDER if mode == "gpu" else CPU_PROVIDER
+        key = (model, model.stat().st_mtime_ns, styles.stat().st_mtime_ns, threads, provider)
         if self.loaded == key:
             return 0.0
 
@@ -56,7 +87,18 @@ class KokoroEngine:
         options.intra_op_num_threads = threads
         options.inter_op_num_threads = 1
         options.add_session_config_entry("session.intra_op.allow_spinning", "0")
-        session = ort.InferenceSession(str(model), sess_options=options, providers=["CPUExecutionProvider"])
+        providers = [CPU_PROVIDER]
+        if provider == CUDA_PROVIDER:
+            options.log_severity_level = 3
+            providers.insert(0, (CUDA_PROVIDER, {"device_id": 0, "cudnn_conv_algo_search": "HEURISTIC"}))
+        if profile_prefix is not None:
+            options.enable_profiling = True
+            options.profile_file_prefix = str(profile_prefix)
+        session = ort.InferenceSession(str(model), sess_options=options, providers=providers)
+        if provider == CUDA_PROVIDER:
+            if CUDA_PROVIDER not in session.get_providers():
+                raise VoiceFault("gpu_unavailable")
+            session.disable_fallback()
         self.instance = Kokoro.from_session(session, str(styles))
         self.loaded = key
         return ms(started)
@@ -93,7 +135,8 @@ class KokoroEngine:
                 wav.writeframesraw(pcm)
                 if first is None:
                     first = ms(started)
-        return {"loadMs": load_ms, "synthesisMs": ms(started), "firstChunkMs": first, "provider": "CPU"}
+        return {"loadMs": load_ms, "synthesisMs": ms(started), "firstChunkMs": first,
+                "provider": "CUDA" if mode == "gpu" else "CPU"}
 
 
 class PiperEngine:

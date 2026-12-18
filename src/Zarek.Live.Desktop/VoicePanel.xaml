@@ -1,40 +1,91 @@
 <UserControl x:Class="Zarek.Live.Desktop.VoicePanel"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
+        <Style x:Key="VoiceFilter" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="DisplayMemberPath" Value="Label" />
+            <Setter Property="SelectedValuePath" Value="Value" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+        <Style x:Key="VoiceAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin" Value="0,0,6,5" />
+        </Style>
+    </UserControl.Resources>
     <Grid Margin="20">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="338" />
+            <ColumnDefinition Width="370" />
             <ColumnDefinition Width="14" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <Border Style="{StaticResource Card}">
             <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <StackPanel Margin="0,0,0,10">
-                    <TextBlock Text="Biblioteca de voces" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,11" />
-                    <TextBlock Text="Motor" Style="{StaticResource Caption}" />
-                    <ComboBox ItemsSource="{Binding Engines}" SelectedValuePath="Value" SelectedValue="{Binding EngineFilter}"
-                        AutomationProperties.Name="Motor" Margin="0,0,0,9" />
-                    <TextBlock Text="Buscar por nombre" Style="{StaticResource Caption}" />
-                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Buscar voz"
-                        MaxLength="80" Margin="0,0,0,9" />
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Margin="0,0,0,9">
+                    <TextBlock Text="Biblioteca de voces" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Library.Summary}" Style="{StaticResource MutedText}" Margin="0,2,0,9" />
+                    <TextBlock Text="Buscar por voz, personaje o franquicia" Style="{StaticResource Caption}" />
+                    <TextBox x:Name="LibrarySearch" Text="{Binding Library.Search, UpdateSourceTrigger=PropertyChanged}"
+                        AutomationProperties.Name="Buscar por voz, personaje o franquicia" MaxLength="100" Margin="0,0,0,7" />
                     <UniformGrid Columns="2">
-                        <ComboBox ItemsSource="{Binding Locales}" SelectedItem="{Binding LocaleFilter}" AutomationProperties.Name="Variante de idioma" Margin="0,0,4,0" />
-                        <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding CategoryFilter}" AutomationProperties.Name="Categoría de voz" Margin="4,0,0,0" />
+                        <ComboBox x:Name="LibraryCategory" Style="{StaticResource VoiceFilter}" ItemsSource="{Binding Library.Categories}"
+                            SelectedValue="{Binding Library.Category}" AutomationProperties.Name="Categoría de voz" />
+                        <ComboBox x:Name="LibraryFranchise" Style="{StaticResource VoiceFilter}" ItemsSource="{Binding Library.Franchises}"
+                            SelectedValue="{Binding Library.Franchise}" AutomationProperties.Name="Franquicia y cantidades" />
                     </UniformGrid>
+                    <Expander Header="Filtros y orden" Foreground="{StaticResource Bright}" AutomationProperties.Name="Filtros y orden del catálogo">
+                        <UniformGrid Columns="2" Margin="1,7,0,0">
+                            <ComboBox Style="{StaticResource VoiceFilter}" ItemsSource="{Binding Library.Locales}"
+                                SelectedValue="{Binding Library.Locale}" AutomationProperties.Name="Idioma" />
+                            <ComboBox Style="{StaticResource VoiceFilter}" ItemsSource="{Binding Library.Genders}"
+                                SelectedValue="{Binding Library.Gender}" AutomationProperties.Name="Género vocal" />
+                            <ComboBox Style="{StaticResource VoiceFilter}" ItemsSource="{Binding Library.Engines}"
+                                SelectedValue="{Binding Library.Engine}" AutomationProperties.Name="Motor del modelo" />
+                            <ComboBox Style="{StaticResource VoiceFilter}" ItemsSource="{Binding Library.InstallationFilters}"
+                                SelectedValue="{Binding Library.Installation}" AutomationProperties.Name="Estado de instalación" />
+                            <ComboBox Style="{StaticResource VoiceFilter}" ItemsSource="{Binding Library.SizeFilters}"
+                                SelectedValue="{Binding Library.SizeFilter}" AutomationProperties.Name="Tamaño del modelo" />
+                            <ComboBox Style="{StaticResource VoiceFilter}" ItemsSource="{Binding Library.QualityFilters}"
+                                SelectedValue="{Binding Library.QualityFilter}" AutomationProperties.Name="Evaluación de calidad" />
+                            <ComboBox Style="{StaticResource VoiceFilter}" ItemsSource="{Binding Library.GpuFilters}"
+                                SelectedValue="{Binding Library.GpuFilter}" AutomationProperties.Name="CPU o GPU" />
+                            <ComboBox Style="{StaticResource VoiceFilter}" ItemsSource="{Binding Library.Orders}"
+                                SelectedValue="{Binding Library.Order}" AutomationProperties.Name="Orden de las voces dentro de cada franquicia" />
+                        </UniformGrid>
+                    </Expander>
                 </StackPanel>
-                <ListBox x:Name="VoiceList" Grid.Row="1" ItemsSource="{Binding Voices}" SelectedItem="{Binding Selected}"
-                    Background="{StaticResource Input}" BorderBrush="{StaticResource Line}" Foreground="{StaticResource Bright}"
-                    ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Voces locales">
+                <ListBox x:Name="VoiceList" Grid.Row="1" ItemsSource="{Binding Library.Items}"
+                    SelectedItem="{Binding Library.Selected}" Background="{StaticResource Input}"
+                    BorderBrush="{StaticResource Line}" Foreground="{StaticResource Bright}"
+                    ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True"
+                    VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                    AutomationProperties.Name="Catálogo agrupado por franquicia">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource Surface}" Padding="10,7">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    </Border>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
                             <Setter Property="Background" Value="Transparent" />
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
-                                        <Border x:Name="Row" Background="{TemplateBinding Background}" Padding="10,6"
-                                                BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                        <Border x:Name="Row" Background="{TemplateBinding Background}" Padding="10,7"
+                                            BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
                                             <ContentPresenter />
                                         </Border>
                                         <ControlTemplate.Triggers>
@@ -52,50 +103,161 @@
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel>
-                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Gender}" Style="{StaticResource MutedText}" />
-                            </StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MutedText}" />
+                                    <TextBlock Text="{Binding QualityLabel}" Style="{StaticResource MutedText}" />
+                                    <TextBlock Text="{Binding State}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Playable}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource Active}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="★" Foreground="{StaticResource Cyan}" Margin="8,0,0,0"
+                                    Visibility="{Binding IsFavorite, Converter={StaticResource VisibleWhenTrue}}" />
+                            </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
-                <StackPanel Grid.Row="2" Margin="0,12,0,0">
-                    <TextBlock Text="{Binding VoiceDetails}" Style="{StaticResource MutedText}" TextWrapping="Wrap" MinHeight="54" />
-                    <UniformGrid Columns="2" Margin="0,8,0,0">
-                        <Button Content="{Binding FavoriteLabel}" Command="{Binding ToggleFavorite}" Margin="0,0,4,0" />
-                        <Button Content="Recargar catálogo" Command="{Binding Refresh}" Margin="4,0,0,0" />
-                    </UniformGrid>
-                </StackPanel>
+                <WrapPanel Grid.Row="2" Margin="0,8,0,0">
+                    <Button x:Name="LibraryChoose" Content="Usar voz" Style="{StaticResource VoiceAction}" Command="{Binding Library.Choose}"
+                        CommandParameter="{Binding Library.Selected}" />
+                    <Button x:Name="LibraryTest" Content="Probar voz" Style="{StaticResource VoiceAction}" Command="{Binding Library.Test}"
+                        CommandParameter="{Binding Library.Selected}" />
+                    <Button Content="Instalar" Style="{StaticResource VoiceAction}" Command="{Binding Library.Install}"
+                        CommandParameter="{Binding Library.Selected}"
+                        Visibility="{Binding Library.Selected.Downloadable, Converter={StaticResource VisibleWhenTrue}, FallbackValue=Collapsed}" />
+                    <Button Content="{Binding Library.Selected.FavoriteLabel, TargetNullValue='Marcar favorita'}"
+                        Style="{StaticResource VoiceAction}" Command="{Binding Library.Favorite}" CommandParameter="{Binding Library.Selected}" />
+                </WrapPanel>
             </Grid>
         </Border>
+
         <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                     <StackPanel>
-                        <DockPanel LastChildFill="True" Margin="0,0,0,10">
+                        <DockPanel Margin="0,0,0,8">
                             <Border DockPanel.Dock="Right" Background="{StaticResource CyanDark}" CornerRadius="6" Padding="10,4">
                                 <TextBlock x:Name="VoiceStatus" Text="{Binding State}" Foreground="{StaticResource Cyan}" />
                             </Border>
                             <TextBlock Text="Prueba de voz" Style="{StaticResource Heading}" VerticalAlignment="Center" />
                         </DockPanel>
+                        <TextBlock Text="{Binding ActiveVoice}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding DefaultVoiceLabel, StringFormat='Predeterminada · {0}'}"
+                            Style="{StaticResource MutedText}" Margin="0,1,0,8" TextWrapping="Wrap" />
+                        <TextBlock Text="Textos de ejemplo" Style="{StaticResource Caption}" />
+                        <ComboBox ItemsSource="{Binding SampleTexts}" SelectedItem="{Binding Sample}"
+                            AutomationProperties.Name="Elegir un texto de ejemplo" Margin="0,0,0,8" MaxWidth="500"
+                            HorizontalAlignment="Stretch" ToolTip="Elige un ejemplo para el campo de texto." />
                         <TextBox x:Name="SpeechText" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
                             TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
                             Height="98" MaxLength="8000" AutomationProperties.Name="Texto para sintetizar" />
                         <WrapPanel Margin="0,10,0,0">
                             <Button x:Name="VoiceGenerate" Content="_Generar y reproducir" Command="{Binding Generate}"
-                                Style="{StaticResource Primary}" Margin="0,0,7,5" />
+                                Style="{StaticResource Primary}" Margin="0,0,6,5" />
                             <Button x:Name="VoiceStop" Content="_Detener" Command="{Binding Stop}" ToolTip="Esc"
-                                Margin="0,0,7,5" />
-                            <Button Content="Repetir audio" Command="{Binding Repeat}" Margin="0,0,7,5" />
-                            <Button Content="Exportar WAV" Command="{Binding Export}" Margin="0,0,7,5" />
+                                Style="{StaticResource VoiceAction}" />
+                            <Button Content="Repetir audio" Command="{Binding Repeat}" Style="{StaticResource VoiceAction}" />
+                            <Button Content="Escuchar voz base" Command="{Binding CompareBase}" Style="{StaticResource VoiceAction}"
+                                Visibility="{Binding CanChooseBase, Converter={StaticResource VisibleWhenTrue}}" />
+                            <Button Content="Exportar WAV" Command="{Binding Export}" Style="{StaticResource VoiceAction}" />
                         </WrapPanel>
-                        <TextBlock x:Name="VoiceDetail" Text="{Binding Detail}" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                        <TextBlock x:Name="VoiceDetail" Text="{Binding Detail}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding LastEngine, StringFormat='Último motor · {0}'}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ActualDevice, StringFormat='Última salida · {0}'}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding Error}" Foreground="{StaticResource Alert}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12"
+                    Visibility="{Binding Library.HasImport, Converter={StaticResource VisibleWhenTrue}}">
+                    <StackPanel>
+                        <TextBlock Text="Revisar voz importada" Style="{StaticResource Heading}" />
+                        <TextBlock Text="{Binding Library.ImportDraft.SourceName}" TextWrapping="Wrap" Margin="0,5,0,1" />
+                        <TextBlock Text="{Binding Library.ImportDetails}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <UniformGrid Columns="2" IsEnabled="{Binding CanEdit}">
+                            <StackPanel Margin="0,0,6,6">
+                                <TextBlock Text="Nombre" Style="{StaticResource Caption}" />
+                                <TextBox Text="{Binding Library.ImportDraft.Name}" MaxLength="100" AutomationProperties.Name="Nombre de la voz importada" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,6">
+                                <TextBlock Text="Personaje" Style="{StaticResource Caption}" />
+                                <TextBox Text="{Binding Library.ImportDraft.Character}" MaxLength="100" AutomationProperties.Name="Personaje de la voz importada" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,6,6">
+                                <TextBlock Text="Franquicia" Style="{StaticResource Caption}" />
+                                <TextBox Text="{Binding Library.ImportDraft.Franchise}" MaxLength="100" AutomationProperties.Name="Franquicia de la voz importada" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,6">
+                                <TextBlock Text="Categoría" Style="{StaticResource Caption}" />
+                                <ComboBox ItemsSource="{Binding Library.ImportCategories}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                    SelectedValue="{Binding Library.ImportDraft.Category}" AutomationProperties.Name="Categoría de la voz importada" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,6,6">
+                                <TextBlock Text="Autor" Style="{StaticResource Caption}" />
+                                <TextBox Text="{Binding Library.ImportDraft.Author}" MaxLength="100" AutomationProperties.Name="Autor de la voz importada" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,6">
+                                <TextBlock Text="Licencia" Style="{StaticResource Caption}" />
+                                <TextBox Text="{Binding Library.ImportDraft.License}" MaxLength="120" AutomationProperties.Name="Licencia de la voz importada" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <TextBlock Text="Descripción" Style="{StaticResource Caption}" />
+                        <TextBox Text="{Binding Library.ImportDraft.Description}" IsEnabled="{Binding CanEdit}"
+                            MaxLength="360" TextWrapping="Wrap" AutomationProperties.Name="Descripción de la voz importada" />
+                        <CheckBox Content="Permitir exportación WAV" IsChecked="{Binding Library.ImportDraft.ExportAllowed}"
+                            IsEnabled="{Binding Library.ImportDraft.CanAllowExport}" Margin="0,8,0,8" />
+                        <WrapPanel>
+                            <Button Content="Probar antes de importar" Command="{Binding Library.PreviewImport}" Style="{StaticResource VoiceAction}" />
+                            <Button x:Name="ImportConfirm" Content="Confirmar importación" Command="{Binding Library.ConfirmImport}" Style="{StaticResource VoiceAction}" />
+                            <Button Content="Descartar" Command="{Binding Library.DismissImport}" Style="{StaticResource VoiceAction}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Library.Selected.Name, FallbackValue='Detalle del catálogo'}"
+                            Style="{StaticResource Heading}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Library.Selected.State}" Foreground="{StaticResource Cyan}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        <TextBlock Text="{Binding Library.Selected.Details}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                        <WrapPanel>
+                            <Button x:Name="LibraryImport" Content="Importar voz" Command="{Binding Library.Import}" Style="{StaticResource VoiceAction}" />
+                            <Button Content="Desinstalar" Command="{Binding Library.Remove}" Style="{StaticResource VoiceAction}"
+                                Visibility="{Binding Library.Selected.CanRemove, Converter={StaticResource VisibleWhenTrue}, FallbackValue=Collapsed}" />
+                            <Button Content="Recargar catálogo" Command="{Binding Refresh}" Style="{StaticResource VoiceAction}" />
+                        </WrapPanel>
+                        <Expander Header="Descargas y almacenamiento" Foreground="{StaticResource Bright}" Margin="0,3,0,0">
+                            <StackPanel Margin="0,7,0,0">
+                                <WrapPanel>
+                                    <Button Content="Instalar favoritas" Command="{Binding Library.DownloadFavorites}" Style="{StaticResource VoiceAction}" />
+                                    <Button Content="Instalar franquicia filtrada" Command="{Binding Library.DownloadCollection}" Style="{StaticResource VoiceAction}" />
+                                    <Button Content="Cambiar carpeta" Command="{Binding Library.ChangeStorage}" Style="{StaticResource VoiceAction}" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding Library.StorageLocation}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                                <TextBlock Text="Importación local de JSON, ZIP con voice.json u ONNX Piper verificado con su archivo .onnx.json."
+                                    Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Expander>
+                        <StackPanel Margin="0,6,0,0" Visibility="{Binding Library.Busy, Converter={StaticResource VisibleWhenTrue}}">
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding Library.Progress, Mode=OneWay}" Height="5"
+                                Foreground="{StaticResource Cyan}" Background="{StaticResource Line}" AutomationProperties.Name="Progreso de la operación" />
+                            <Button Content="Cancelar operación" Command="{Binding Library.Cancel}" HorizontalAlignment="Left" Margin="0,7,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Library.Feedback}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0"
+                            Visibility="{Binding Library.HasFeedback, Converter={StaticResource VisibleWhenTrue}}" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Configuración de audio" Style="{StaticResource Heading}" Margin="0,0,0,12" />
+                        <TextBlock Text="Perfil y salida de audio" Style="{StaticResource Heading}" Margin="0,0,0,12" />
                         <Grid IsEnabled="{Binding CanEdit}">
                             <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="18" /><ColumnDefinition /></Grid.ColumnDefinitions>
                             <StackPanel>
@@ -119,22 +281,24 @@
                                         AutomationProperties.Name="Dispositivo de salida" />
                                 </DockPanel>
                                 <TextBlock Text="Modo de rendimiento" Style="{StaticResource Caption}" />
-                                <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" AutomationProperties.Name="Modo de rendimiento" Margin="0,0,0,9" />
+                                <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}"
+                                    AutomationProperties.Name="Modo de rendimiento" Margin="0,0,0,9" />
                                 <TextBlock Text="Motor de respaldo" Style="{StaticResource Caption}" />
                                 <ComboBox ItemsSource="{Binding BackupEngines}" SelectedValuePath="Value" SelectedValue="{Binding Fallback}"
                                     AutomationProperties.Name="Motor de respaldo" />
+                                <StackPanel Visibility="{Binding CanChooseBase, Converter={StaticResource VisibleWhenTrue}}" Margin="0,9,0,0">
+                                    <TextBlock Text="Voz base" Style="{StaticResource Caption}" />
+                                    <ComboBox ItemsSource="{Binding BaseVoiceOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                        SelectedValue="{Binding BaseVoice}" AutomationProperties.Name="Voz base del perfil" />
+                                </StackPanel>
                             </StackPanel>
                         </Grid>
-                        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,10,0,0">
-                            <DockPanel LastChildFill="True">
-                                <Button DockPanel.Dock="Right" Content="Restablecer ajustes de voz" Command="{Binding Reset}" VerticalAlignment="Center" Margin="8,0,0,0" />
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Runtime}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding LastEngine, StringFormat='Último motor · {0}'}" Style="{StaticResource MutedText}" />
-                                    <TextBlock Text="{Binding ActualDevice, StringFormat='Última salida · {0}'}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </DockPanel>
-                        </Border>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="Guardar perfil" Command="{Binding SaveProfile}" Style="{StaticResource VoiceAction}" />
+                            <Button x:Name="VoiceSetDefault" Content="Hacer predeterminada" Command="{Binding SetDefault}" Style="{StaticResource VoiceAction}" />
+                            <Button Content="Restablecer ajustes" Command="{Binding Reset}" Style="{StaticResource VoiceAction}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Runtime}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
             </StackPanel>

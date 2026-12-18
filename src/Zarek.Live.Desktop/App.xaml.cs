@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using Zarek.Live.Audio;
 using Zarek.Live.Core;
@@ -33,8 +34,15 @@ public partial class App : Application
         }
 
         var audio = new WindowsAudioOutput();
-        var engine = new PythonVoiceEngine();
-        var voice = new VoiceViewModel(engine, new SpeechService(engine, audio), audio, preferences.Voice);
+        var settings = (preferences.Voice ?? new()).Validated();
+        var library = OpenLibrary(settings.CharacterStorage);
+        if (library?.StorageRoot is { } actualRoot && !string.IsNullOrEmpty(settings.CharacterStorage) &&
+            !string.Equals(actualRoot, settings.CharacterStorage, StringComparison.OrdinalIgnoreCase))
+            settings = settings with { CharacterStorage = "" };
+        IVoiceEngine engine = new PythonVoiceEngine();
+        if (library is not null)
+            engine = new CharacterVoiceEngine(engine, library);
+        var voice = new VoiceViewModel(engine, new SpeechService(engine, audio), audio, settings, library);
         MainWindow = new MainWindow(viewModel, voice)
         {
             Width = Math.Min(preferences.Width, SystemParameters.WorkArea.Width),
@@ -42,5 +50,44 @@ public partial class App : Application
         };
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         MainWindow.Show();
+    }
+
+    private static CharacterVoiceLibrary? OpenLibrary(string storage)
+    {
+        try { return Build(storage); }
+        catch (Exception failure) when (LibraryUnavailable(failure))
+        {
+            if (!string.IsNullOrWhiteSpace(storage))
+            {
+                try
+                {
+                    var fallback = Build("");
+                    MessageBox.Show("La carpeta de voces no está disponible. Se abrirá la biblioteca en la carpeta predeterminada.",
+                        "ZAREK LIVE STUDIO", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return fallback;
+                }
+                catch (Exception fallbackFailure) when (LibraryUnavailable(fallbackFailure)) { }
+            }
+            MessageBox.Show("No se pudo abrir el catálogo de personajes. Las voces naturales siguen disponibles.",
+                "ZAREK LIVE STUDIO", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return null;
+        }
+
+        static CharacterVoiceLibrary Build(string location)
+        {
+            var library = new CharacterVoiceLibrary(location);
+            var root = library.StorageRoot;
+            if (File.Exists(root)) throw new IOException();
+            if (Directory.Exists(root))
+            {
+                using var entries = Directory.EnumerateFileSystemEntries(root).GetEnumerator();
+                entries.MoveNext();
+            }
+            return library;
+        }
+
+        static bool LibraryUnavailable(Exception failure) =>
+            failure is VoiceFailure or IOException or UnauthorizedAccessException or ArgumentException or
+                InvalidOperationException or JsonException or KeyNotFoundException or NotSupportedException;
     }
 }

@@ -57,12 +57,12 @@ public partial class MainWindow : Window
     {
         if (ReadTestComment is not null)
             ReadTestComment.IsEnabled = voice is not null && EventGrid.SelectedItem is EventRow
-                { Category: EventType.Comment, Origin: "Simulado" };
+                { Category: EventType.Comment };
     }
 
     private async void SpeakComment(object sender, RoutedEventArgs e)
     {
-        if (voice is null || EventGrid.SelectedItem is not EventRow { Category: EventType.Comment, Origin: "Simulado" } row)
+        if (voice is null || closing || EventGrid.SelectedItem is not EventRow { Category: EventType.Comment } row)
             return;
         VoiceTab.IsSelected = true;
         await voice.SpeakCommentAsync(row.Content);

@@ -69,3 +69,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File tests/manual/verif
 En el panel **Diagnóstico** puedes comprobar Node e IPC sin abrir una sala. Para repetir la validación de sala, conecta una sola vez con un LIVE público autorizado y comprueba la etapa, el número de intentos y el motivo. La copia del diagnóstico se puede cotejar con `%LOCALAPPDATA%\Zarek\LiveStudio\connector.log`, con rotación a `connector.log.1`.
 
 Queda pendiente confirmar la recepción de eventos con una ruta de sesión pública compatible y comprobar la recuperación sobre un LIVE real. Trabajo de revisión en el [PR #2 en borrador](https://github.com/zarek-cod/zarek-live-studio/pull/2).
+
+## Evidencia aportada después del hotfix
+
+El 18 de diciembre el propietario comunicó una captura de una sesión real con 60 eventos recibidos y 60 procesados, sin descartes durante 1 minuto y 22 segundos. La captura es evidencia del propietario y corresponde a esa sesión. TikTok puede seguir omitiendo la sesión anónima en otros intentos. El PR #2 continúa en revisión a la espera de aceptación manual de la fase.

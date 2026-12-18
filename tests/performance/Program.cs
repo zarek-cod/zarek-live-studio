@@ -19,7 +19,8 @@ internal static class Program
     public static int Main(string[] args)
     {
         if (args.Length is < 1 or > 2) return 2;
-        bool verifyVoice = args.Length == 2 && args[1] == "--voice";
+        bool verifyCatalog = args.Length == 2 && args[1] == "--catalog";
+        bool verifyVoice = verifyCatalog || args.Length == 2 && args[1] == "--voice";
         var evidence = Path.GetFullPath(args[0]);
         Directory.CreateDirectory(evidence);
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -33,9 +34,12 @@ internal static class Program
         var viewModel = new DashboardViewModel(controller, new SettingsStore(temporary.FullName));
         viewModel.Load(new Preferences().Validated(), false);
         var output = verifyVoice ? new WindowsAudioOutput() : null;
-        var engine = verifyVoice ? new PythonVoiceEngine() : null;
+        var library = verifyCatalog ? new CharacterVoiceLibrary(temporary.FullName) : null;
+        IVoiceEngine? engine = verifyVoice ? new PythonVoiceEngine() : null;
+        if (engine is not null && library is not null)
+            engine = new CharacterVoiceEngine(engine, library);
         var voice = engine is not null && output is not null
-            ? new VoiceViewModel(engine, new SpeechService(engine, output), output, new VoiceSettings(Audio: new(12)))
+            ? new VoiceViewModel(engine, new SpeechService(engine, output), output, new VoiceSettings(Audio: new(12)), library)
             : null;
         var window = new MainWindow(viewModel, voice) { Width = 1260, Height = 850 };
         app.MainWindow = window;
@@ -45,6 +49,7 @@ internal static class Program
             try
             {
                 if (voice is null) await Measure(window, controller, viewModel, evidence);
+                else if (verifyCatalog) await MeasureCatalog(window, voice, evidence);
                 else await MeasureVoice(window, controller, viewModel, voice, evidence);
             }
             catch (Exception error)
@@ -60,6 +65,49 @@ internal static class Program
         };
         try { return app.Run(window); }
         finally { temporary.Delete(true); }
+    }
+
+    private static async Task MeasureCatalog(MainWindow window, VoiceViewModel voice, string evidence)
+    {
+        ((TabItem)window.FindName("VoiceTab")).IsSelected = true;
+        await voice.InitializeAsync();
+        var library = voice.Library;
+        library.Category = "anime";
+        library.Search = "Anya";
+        await Until(() => library.Items.Cast<VoiceCard>().Any(card => card.Name == "Anya Forger"));
+        var anya = library.Items.Cast<VoiceCard>().Single(card => card.Name == "Anya Forger");
+        library.Selected = anya;
+        if (library.Install.CanExecute(anya) || library.Test.CanExecute(anya))
+            throw new InvalidOperationException("La ficha investigada expuso acciones de modelo.");
+        library.Favorite.Execute(anya);
+        if (!anya.IsFavorite)
+            throw new InvalidOperationException("La ficha no se pudo marcar como favorita.");
+        await Task.Delay(120);
+        SaveImage(window, Path.Combine(evidence, "catalogo-anime.png"));
+
+        library.Search = "Órbita";
+        library.Category = "original";
+        var target = library.Items.Cast<VoiceCard>().Single(card => card.Id == "original.orbita");
+        library.Selected = target;
+        if (!library.Choose.CanExecute(target))
+            throw new InvalidOperationException("La voz original no está disponible.");
+        library.Choose.Execute(target);
+        voice.Text = "Hola, soy una voz original. Gracias por acompañarnos.";
+        voice.Generate.Execute(null);
+        await Until(() => voice.Detail.Contains("audio") && !voice.Busy);
+        if (voice.LastEngine != "Original")
+            throw new InvalidOperationException("La síntesis no utilizó la voz original.");
+        await Task.Delay(120);
+        SaveImage(window, Path.Combine(evidence, "voz-original.png"));
+        await File.WriteAllTextAsync(Path.Combine(evidence, "character-desktop.json"), JsonSerializer.Serialize(new
+        {
+            search = true, restrictedResearch = true, favorites = true, originalPlayed = true,
+            engine = voice.LastEngine, audio = voice.Detail
+        }, new JsonSerializerOptions { WriteIndented = true }));
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        window.Closed += (_, _) => closed.SetResult();
+        window.Close();
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(8));
     }
 
     private static async Task MeasureVoice(MainWindow window, ConnectionController controller,

@@ -227,7 +227,7 @@
                         </DataGrid>
                         <DockPanel Grid.Row="2" Margin="12,9" LastChildFill="False">
                             <CheckBox Content="Desplazamiento automático" IsChecked="{Binding AutoScroll}" DockPanel.Dock="Left" />
-                            <Button x:Name="ReadTestComment" Content="Leer comentario de prueba" IsEnabled="False"
+                            <Button x:Name="ReadTestComment" Content="Leer comentario seleccionado" IsEnabled="False"
                                 Click="SpeakComment" Margin="8,0,0,0" DockPanel.Dock="Left" />
                             <ComboBox Width="75" DockPanel.Dock="Right" ItemsSource="{Binding HistoryLimits}"
                                 SelectedItem="{Binding HistoryLimit}" AutomationProperties.Name="Límite de historial" />

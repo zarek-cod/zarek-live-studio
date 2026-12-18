@@ -28,24 +28,37 @@ public sealed record AudioSettings(int Volume = 80, double Speed = 1, int Pitch 
 
 public sealed record VoiceSettings(string Engine = "kokoro", string Voice = "kokoro.ef_dora",
     AudioSettings? Audio = null, VoiceMode Mode = VoiceMode.Auto, bool Preload = false,
-    string Fallback = "piper", string[]? Favorites = null)
+    string Fallback = "piper", string[]? Favorites = null,
+    Dictionary<string, CharacterVoiceSettings>? CharacterProfiles = null, string CharacterStorage = "")
 {
     public VoiceSettings Validated() => this with
     {
-        Engine = Engine is "kokoro" or "piper" ? Engine : "kokoro",
+        Engine = Engine is "kokoro" or "piper" or "original" or "custom" ? Engine : "kokoro",
         Voice = Voice is { Length: > 0 and <= 80 } ? Voice : "kokoro.ef_dora",
         Audio = (Audio ?? new()).Validated(),
         Mode = Enum.IsDefined(Mode) ? Mode : VoiceMode.Auto,
         Fallback = Fallback is "kokoro" or "piper" ? Fallback : "",
         Favorites = (Favorites ?? []).Where(value => value is { Length: > 0 and <= 80 })
-            .Distinct(StringComparer.Ordinal).Take(32).ToArray()
+            .Distinct(StringComparer.Ordinal).Take(512).ToArray(),
+        CharacterProfiles = ValidateProfiles(CharacterProfiles),
+        CharacterStorage = CharacterStorage is { Length: <= 512 } ? CharacterStorage : ""
     };
+
+    private static Dictionary<string, CharacterVoiceSettings>? ValidateProfiles(Dictionary<string, CharacterVoiceSettings>? profiles)
+    {
+        if (profiles is null || profiles.Count == 0)
+            return null;
+        var valid = profiles.Where(pair => pair.Key is { Length: > 0 and <= 80 } && pair.Value is not null)
+            .Take(512).ToDictionary(pair => pair.Key, pair => pair.Value.Validated(), StringComparer.Ordinal);
+        return valid.Count == 0 ? null : valid;
+    }
 }
 
 public sealed record SpeechRequest(string Text, string VoiceId, AudioSettings Audio, VoiceMode Mode = VoiceMode.Auto,
-    string Fallback = "");
+    string Fallback = "", string BaseVoiceId = "");
 public sealed record SpeechResult(string VoiceId, string Engine, byte[] Wav, double DurationSeconds,
-    double SynthesisMs, double? LoadMs, double? FirstChunkMs, bool Cached = false, AudioDevice? Device = null);
+    double SynthesisMs, double? LoadMs, double? FirstChunkMs, bool Cached = false, AudioDevice? Device = null,
+    double? ConversionMs = null, string Provider = "");
 
 public interface IVoiceCatalog
 {
