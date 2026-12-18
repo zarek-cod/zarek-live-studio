@@ -68,7 +68,7 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         fallback = settings.Fallback;
         preload = settings.Preload;
         favorites.UnionWith(settings.Favorites!);
-        profiles = settings.CharacterProfiles!;
+        profiles = settings.CharacterProfiles ?? [];
         supportedBases = library?.AvailableBaseVoices ?? [];
         Apply(new(defaults, defaultMode));
 

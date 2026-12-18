@@ -40,10 +40,18 @@ public sealed record VoiceSettings(string Engine = "kokoro", string Voice = "kok
         Fallback = Fallback is "kokoro" or "piper" ? Fallback : "",
         Favorites = (Favorites ?? []).Where(value => value is { Length: > 0 and <= 80 })
             .Distinct(StringComparer.Ordinal).Take(512).ToArray(),
-        CharacterProfiles = (CharacterProfiles ?? []).Where(pair => pair.Key is { Length: > 0 and <= 80 } && pair.Value is not null)
-            .Take(512).ToDictionary(pair => pair.Key, pair => pair.Value.Validated(), StringComparer.Ordinal),
+        CharacterProfiles = ValidateProfiles(CharacterProfiles),
         CharacterStorage = CharacterStorage is { Length: <= 512 } ? CharacterStorage : ""
     };
+
+    private static Dictionary<string, CharacterVoiceSettings>? ValidateProfiles(Dictionary<string, CharacterVoiceSettings>? profiles)
+    {
+        if (profiles is null || profiles.Count == 0)
+            return null;
+        var valid = profiles.Where(pair => pair.Key is { Length: > 0 and <= 80 } && pair.Value is not null)
+            .Take(512).ToDictionary(pair => pair.Key, pair => pair.Value.Validated(), StringComparer.Ordinal);
+        return valid.Count == 0 ? null : valid;
+    }
 }
 
 public sealed record SpeechRequest(string Text, string VoiceId, AudioSettings Audio, VoiceMode Mode = VoiceMode.Auto,
