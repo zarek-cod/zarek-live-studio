@@ -37,7 +37,7 @@ public sealed class SettingsStore(string directory)
         try
         {
             await using var file = File.OpenRead(Pathname);
-            if (file.Length > 16_384)
+            if (file.Length > 1_048_576)
                 throw new JsonException();
             var value = await JsonSerializer.DeserializeAsync<Preferences>(file, Json);
             if (value?.Version is not (1 or 2))

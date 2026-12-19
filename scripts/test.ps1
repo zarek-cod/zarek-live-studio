@@ -3,7 +3,11 @@ param([ValidateSet('Debug', 'Release')][string]$Configuration = 'Release')
 Push-Location -LiteralPath $ProjectRoot
 try {
     Invoke-ZarekTool 'npm.cmd' @('--prefix', 'services/tiktok-connector', 'test')
-    Invoke-ZarekTool 'dotnet.exe' @('test', 'Zarek.Live.slnx', '-c', $Configuration, '--no-build', '--logger', 'console;verbosity=normal')
+    $testArguments = @('test', 'Zarek.Live.slnx', '-c', $Configuration, '--no-build', '--logger', 'console;verbosity=normal')
+    if ($env:ZAREK_HOTFIX_NEURAL_TEST -ne '1') {
+        $testArguments += @('--filter', 'TestCategory!=NeuralInference')
+    }
+    Invoke-ZarekTool 'dotnet.exe' $testArguments
 } finally {
     Pop-Location
 }

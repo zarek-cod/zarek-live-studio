@@ -58,6 +58,16 @@ class Catalog:
         except KeyError:
             raise VoiceFault("voice_unknown") from None
 
+    def identity(self, voice, mode, verify=False):
+        model = voice["qualityModel"] if voice["engine"] == "kokoro" and mode in ("quality", "gpu") else voice["model"]
+        auxiliary = voice["auxiliary"]
+        if verify:
+            self.require(model)
+            self.require(auxiliary)
+        digest = hashlib.sha256((voice["id"] + ":" + self.assets[model]["sha256"] + ":" +
+                                 self.assets[auxiliary]["sha256"]).encode("ascii")).hexdigest()
+        return {"model": model, "revision": digest}
+
     @staticmethod
     def installed_engine(engine):
         return importlib.util.find_spec("kokoro_onnx" if engine == "kokoro" else "piper_tts") is not None
@@ -70,6 +80,7 @@ class Catalog:
                                               "sampleRate", "license", "source", "model")},
                 "size": asset["bytes"],
                 "sha256": asset["sha256"],
+                "revision": self.identity(voice, "auto")["revision"],
                 "installed": self.installed_engine(voice["engine"]) and
                     all(self.present(voice[key]) for key in ("model", "auxiliary")),
                 "highQuality": self.present(voice["qualityModel"]) if "qualityModel" in voice else False,

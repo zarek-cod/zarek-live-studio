@@ -30,6 +30,10 @@ Las versiones transitivas y hashes se fijan en los dos archivos lock de Python y
 
 ## Candidatos para fases siguientes y referencias previas
 
+La biblioteca principal de la Fase 03 conserva los motores de voz y las dependencias del hotfix. El importador usa `System.Text.Json`, `System.IO.Compression` y `System.Security.Cryptography` del runtime .NET. Las voces originales comparten los pesos ya fijados de Piper. Las variantes de GPU de laboratorio tienen un entorno separado. [Decisión de motores y entorno de laboratorio](decisions/0003-character-voice-engine.md)
+
+El hotfix 0.3.1 mantiene el entorno de Kokoro y Piper. Qwen3-TTS 0.1.1 y PyTorch 2.14.0 con CUDA 13.0 se preparan en un entorno opcional CPython 3.12 x64 con ruedas fijadas por SHA-256. VoiceDesign 1.7B usa los pesos Apache-2.0 de la revisión `5ecdb67327fd37bb2e042aab12ff7391903235d3`. RVC usa módulos de inferencia MIT de la revisión `81eed5e` y el modelo Saisho Utane CC BY 4.0 de `7a61b17`. La preparación de RVC conserva el aviso upstream y convierte los pesos aprobados en un proceso separado. [Lock Qwen](../services/voice-engine/requirements-qwen-cu130-win-x64-py312.lock) · [Manifiesto Qwen](../models/manifests/qwen-voices-v1.json) · [Manifiesto RVC y atribución](../models/manifests/rvc-voices-v1.json)
+
 Se verificarán en la fase aplicable.
 
 | Componente candidato | Referencia |

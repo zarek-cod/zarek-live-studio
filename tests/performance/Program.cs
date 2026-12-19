@@ -19,7 +19,9 @@ internal static class Program
     public static int Main(string[] args)
     {
         if (args.Length is < 1 or > 2) return 2;
-        bool verifyVoice = args.Length == 2 && args[1] == "--voice";
+        bool verifyNeural = args.Length == 2 && args[1] == "--neural";
+        bool verifyCatalog = verifyNeural || args.Length == 2 && args[1] == "--catalog";
+        bool verifyVoice = verifyCatalog || args.Length == 2 && args[1] == "--voice";
         var evidence = Path.GetFullPath(args[0]);
         Directory.CreateDirectory(evidence);
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -33,9 +35,14 @@ internal static class Program
         var viewModel = new DashboardViewModel(controller, new SettingsStore(temporary.FullName));
         viewModel.Load(new Preferences().Validated(), false);
         var output = verifyVoice ? new WindowsAudioOutput() : null;
-        var engine = verifyVoice ? new PythonVoiceEngine() : null;
+        var library = verifyCatalog ? new CharacterVoiceLibrary(temporary.FullName) : null;
+        IVoiceEngine? engine = verifyVoice ? new PythonVoiceEngine() : null;
+        if (engine is not null && library is not null)
+            engine = new CharacterVoiceEngine(engine, library);
+        if (verifyNeural && engine is not null)
+            engine = VoiceEngineRouter.Create(engine);
         var voice = engine is not null && output is not null
-            ? new VoiceViewModel(engine, new SpeechService(engine, output), output, new VoiceSettings(Audio: new(12)))
+            ? new VoiceViewModel(engine, new SpeechService(engine, output), output, new VoiceSettings(Audio: new(12)), library)
             : null;
         var window = new MainWindow(viewModel, voice) { Width = 1260, Height = 850 };
         app.MainWindow = window;
@@ -45,6 +52,8 @@ internal static class Program
             try
             {
                 if (voice is null) await Measure(window, controller, viewModel, evidence);
+                else if (verifyNeural) await MeasureNeural(window, voice, evidence);
+                else if (verifyCatalog) await MeasureCatalog(window, voice, evidence);
                 else await MeasureVoice(window, controller, viewModel, voice, evidence);
             }
             catch (Exception error)
@@ -60,6 +69,129 @@ internal static class Program
         };
         try { return app.Run(window); }
         finally { temporary.Delete(true); }
+    }
+
+    private static async Task MeasureNeural(MainWindow window, VoiceViewModel voice, string evidence)
+    {
+        ((TabItem)window.FindName("VoiceTab")).IsSelected = true;
+        await voice.InitializeAsync();
+        var panel = (VoicePanel)window.FindName("VoiceWorkspace");
+        var list = (ListBox)panel.FindName("VoiceList");
+        var generate = (Button)panel.FindName("VoiceGenerate");
+        var repeat = (Button)panel.FindName("VoiceRepeat");
+        var export = (Button)panel.FindName("VoiceExport");
+        var text = (TextBox)panel.FindName("SpeechText");
+        const string phrase = "¡Gracias, Luna! ¿Cubrimos la torre?";
+
+        var luma = await Play("qwen3.luma", "Luma", "Qwen3-TTS", "CUDA", "voz-luma.png");
+        var saisho = await Play("rvc.saisho-utane", "Saisho Utane", "RVC", "CPU", "voz-saisho.png");
+        await File.WriteAllTextAsync(Path.Combine(evidence, "neural-desktop.json"),
+            JsonSerializer.Serialize(new { luma, saisho }, new JsonSerializerOptions { WriteIndented = true }));
+
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        window.Closed += (_, _) => closed.SetResult();
+        window.Close();
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(12));
+
+        async Task<object> Play(string id, string name, string engine, string provider, string screenshot)
+        {
+            var card = voice.Library.Items.Cast<VoiceCard>().SingleOrDefault(item => item.Id == id && item.Playable)
+                ?? throw new InvalidOperationException($"La voz {id} no aparece entre las instaladas.");
+            list.SetCurrentValue(ListBox.SelectedItemProperty, card);
+            text.SetCurrentValue(TextBox.TextProperty, phrase);
+            if (!generate.IsEnabled || repeat.IsEnabled || export.IsEnabled)
+                throw new InvalidOperationException($"El estado de generación no está listo para {id}.");
+            generate.Command.Execute(generate.CommandParameter);
+            await Until(() => !voice.Busy, TimeSpan.FromMinutes(4));
+            if (voice.LastVoice != name || voice.LastEngine != engine || voice.LastProvider != provider ||
+                !voice.LastModel.StartsWith(id, StringComparison.Ordinal) || !repeat.IsEnabled || !export.IsEnabled)
+                throw new InvalidOperationException($"La reproducción de {id} no confirmó el modelo indicado. {voice.Error}");
+            await Task.Delay(120);
+            SaveImage(window, Path.Combine(evidence, screenshot));
+            return new { id, name, engine, provider, voice.LastModel, voice.ActualDevice, voice.Detail };
+        }
+    }
+
+    private static async Task MeasureCatalog(MainWindow window, VoiceViewModel voice, string evidence)
+    {
+        ((TabItem)window.FindName("VoiceTab")).IsSelected = true;
+        await voice.InitializeAsync();
+        var library = voice.Library;
+        var panel = (VoicePanel)window.FindName("VoiceWorkspace");
+        var sections = (TabControl)panel.FindName("LibrarySection");
+        var search = (TextBox)panel.FindName("LibrarySearch");
+        var list = (ListBox)panel.FindName("VoiceList");
+        var generate = (Button)panel.FindName("VoiceGenerate");
+        var repeat = (Button)panel.FindName("VoiceRepeat");
+        var export = (Button)panel.FindName("VoiceExport");
+        var text = (TextBox)panel.FindName("SpeechText");
+
+        if (library.Section != "installed" || library.Items.Cast<VoiceCard>().Any(card => !card.Playable))
+            throw new InvalidOperationException("La vista inicial incluye fichas de investigación.");
+        Pick("kokoro.ef_dora");
+        text.SetCurrentValue(TextBox.TextProperty, "Hola, Zarek. Esta es la voz de Dora.");
+        Click(generate);
+        await Until(() => !voice.Busy && voice.LastVoice == "Dora" && repeat.IsEnabled && export.IsEnabled);
+        var firstModel = voice.LastModel;
+
+        sections.SetCurrentValue(TabControl.SelectedValueProperty, "research");
+        search.SetCurrentValue(TextBox.TextProperty, "Becky Blackbell");
+        await Until(() => library.Items.Cast<VoiceCard>().Any(card => card.Name == "Becky Blackbell"));
+        var becky = library.Items.Cast<VoiceCard>().Single(card => card.Name == "Becky Blackbell");
+        list.SetCurrentValue(ListBox.SelectedItemProperty, becky);
+        if (voice.ActiveVoice != "Becky Blackbell" || voice.Selected is not null ||
+            library.Install.CanExecute(becky) || library.Test.CanExecute(becky))
+            throw new InvalidOperationException("La ficha de Becky permite generar con una voz ajena.");
+        EnsurePlaybackBlocked();
+        await Task.Delay(120);
+        SaveImage(window, Path.Combine(evidence, "catalogo-investigacion.png"));
+
+        sections.SetCurrentValue(TabControl.SelectedValueProperty, "installed");
+        search.SetCurrentValue(TextBox.TextProperty, "");
+        Pick("piper.ald");
+        if (repeat.IsEnabled || export.IsEnabled)
+            throw new InvalidOperationException("El cambio a Ald conserva audio anterior.");
+        text.SetCurrentValue(TextBox.TextProperty, "Gracias por escuchar. Esta es la voz de Ald.");
+        Click(generate);
+        await Until(() => !voice.Busy && voice.LastVoice == "Ald" && repeat.IsEnabled && export.IsEnabled);
+        var secondModel = voice.LastModel;
+        if (firstModel == secondModel || voice.LastEngine != "Piper")
+            throw new InvalidOperationException("Ald no usó su propio modelo de Piper.");
+        await Task.Delay(120);
+        SaveImage(window, Path.Combine(evidence, "voz-seleccionada.png"));
+
+        Click(repeat);
+        await Until(() => voice.State == "Reproduciendo");
+        Pick("kokoro.ef_dora");
+        await Until(() => !voice.Busy);
+        if (repeat.IsEnabled || export.IsEnabled || voice.LastVoice != "—" || voice.Selected?.Id != "kokoro.ef_dora")
+            throw new InvalidOperationException("Cambiar de voz durante la reproducción no limpia el resultado anterior.");
+        await File.WriteAllTextAsync(Path.Combine(evidence, "character-desktop.json"), JsonSerializer.Serialize(new
+        {
+            initialInstalledOnly = true, research = "Becky Blackbell", researchPlaybackBlocked = true,
+            staleReplayAndExportBlocked = true, selectionCancelsPlayback = true,
+            firstModel, secondModel
+        }, new JsonSerializerOptions { WriteIndented = true }));
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        window.Closed += (_, _) => closed.SetResult();
+        window.Close();
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(8));
+
+        void Pick(string id) => list.SetCurrentValue(ListBox.SelectedItemProperty,
+            library.Items.Cast<VoiceCard>().Single(card => card.Id == id));
+
+        void EnsurePlaybackBlocked()
+        {
+            if (generate.IsEnabled || repeat.IsEnabled || export.IsEnabled || voice.LastVoice != "—")
+                throw new InvalidOperationException("El audio anterior sigue accesible en investigación.");
+        }
+
+        static void Click(Button button)
+        {
+            if (!button.IsEnabled || button.Command is not { } command || !command.CanExecute(button.CommandParameter))
+                throw new InvalidOperationException($"Acción WPF deshabilitada: {button.Name}");
+            command.Execute(button.CommandParameter);
+        }
     }
 
     private static async Task MeasureVoice(MainWindow window, ConnectionController controller,
@@ -207,9 +339,9 @@ internal static class Program
             desktop.WorkingSet64 / mib, node.WorkingSet64 / mib, desktop.PrivateMemorySize64 / mib, node.PrivateMemorySize64 / mib);
     }
 
-    private static async Task Until(Func<bool> condition)
+    private static async Task Until(Func<bool> condition, TimeSpan? deadline = null)
     {
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(16));
+        using var timeout = new CancellationTokenSource(deadline ?? TimeSpan.FromSeconds(16));
         while (!condition())
             await Task.Delay(10, timeout.Token);
     }

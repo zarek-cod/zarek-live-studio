@@ -30,6 +30,32 @@ Core define los contratos de voz y arbitra síntesis y reproducción con un cons
 
 El audio se mueve por un directorio de sesión privado con nombre derivado del UUID de solicitud. El límite es 32 MiB por WAV y 8.000 caracteres por solicitud. La cola del conector se mantiene independiente. Esc y **Detener** cancelan la reproducción activa. Si una síntesis no responde dentro del plazo de gracia, Infrastructure detiene el proceso supervisado y lo inicia de nuevo al siguiente trabajo. El [protocolo de voz](../contracts/voice-ipc-v1.md) detalla los mensajes y el [manual](user-guide/voice-configuration.md) explica compatibilidades.
 
+## Implementación de la Fase 03
+
+```text
+Catálogo de investigación + perfiles locales + voces naturales → biblioteca WPF
+                                      ↓
+SpeechService → CharacterVoiceEngine → PythonVoiceEngine → WAV mono
+                                      ↓
+                         efecto del perfil → audio existente
+```
+
+El catálogo de anime v1 describe fichas, agrupaciones y nombres de búsqueda. Las fichas investigadas no proporcionan código ni resoluciones de rutas al motor. Infrastructure mantiene los perfiles propios en el directorio de modelos local. Utiliza el mismo trabajador Python y las mismas sesiones de Kokoro o Piper para el TTS base. Los efectos de las voces originales operan sobre PCM mono de 16 bits con límites de tamaño y cancelación. La caché del servicio incorpora el identificador de la voz base elegida. Las vistas previas y los perfiles que se pueden quitar se revalidan en cada generación.
+
+El importador distingue perfiles declarativos y pares Piper previamente verificados. La aplicación inspecciona ZIP sin extraerlo y comprueba las dos huellas de los pares. Las pruebas de voz y la lectura de la fila elegida comparten la misma cola acotada, cancelación y reproducción que en Fase 02. El perfil individual almacena dispositivo, normalización, velocidad, tono, volumen, modo y voz base. [Seguridad de modelos](security/model-security.md) · [ADR de voces de personaje](decisions/0003-character-voice-engine.md)
+
+## Hotfix de voz 0.3.1
+
+```text
+Selección WPF → SpeechService → VoiceEngineRouter → motor natural o Qwen VoiceDesign
+                                       └─ TTS base → WAV local e IPC → trabajador RVC → WAV
+                                                          audio PCM validado → WASAPI
+```
+
+El coordinador verifica el identificador de voz y el motor del trabajador antes de aceptar un resultado neuronal. La clave de caché incorpora modelo, revisión, identidad de voz y parámetros de generación. Para RVC incorpora también la revisión del motor base que produjo el PCM. El modo de prueba usa únicamente la voz seleccionada. Los resultados de otras selecciones no quedan disponibles para repetir o exportar.
+
+Qwen y RVC se ejecutan en procesos propios. Se pueden compartir las dependencias fijadas de PyTorch en disco, con directorios de modelos separados. Al cambiar de motor, el coordinador descarga el modelo previo y libera los trabajadores neuronales. El texto y el audio se transfieren por IPC local y un directorio de trabajo acotado. El trabajador RVC lee pesos SafeTensors resultantes de preparar un conjunto aprobado. Las pruebas de instalación, fuente y revisión de los paquetes neuronales determinan cuáles se anuncian funcionales. [Validación y preparación](test-reports/phase-03-voice-quality-hotfix.md)
+
 ## Diseño previsto para fases posteriores
 
 ## Flujo

@@ -1,5 +1,19 @@
 # Registro de cambios
 
+## 0.3.1-preview — Voces neuronales
+
+- La biblioteca diferencia voces reproducibles, paquetes disponibles e investigación. La selección controla la generación, repetición y exportación de la voz activa.
+- Admite Qwen3-TTS VoiceDesign para perfiles originales y RVC para convertir la síntesis base con un modelo autorizado.
+- Añade importación de un paquete Qwen verificado y preparación local de Saisho para RVC con exportación restringida a SafeTensors.
+- La reproducción identifica el motor y la voz. La caché incluye el modelo y su revisión. El respaldo en lectura real requiere activación expresa.
+
+## 0.3.0-preview — Biblioteca de personajes
+
+- Catálogo de investigación por franquicia, con búsqueda, filtros, favoritos y ajustes por voz.
+- Voces originales derivadas de TTS local mediante efectos de audio. Importación de perfiles JSON y ZIP e instalación de pares Piper ONNX y configuración con huellas fijadas.
+- Prueba de texto y lectura manual de un comentario seleccionado desde el panel de eventos.
+- Se mantuvieron las funciones de Kokoro y Piper y el conector de 0.2.1-preview.
+
 ## 0.2.1-preview — Hotfix de conexión
 
 - Diagnóstico de conexión por etapa con causa sanitizada, identificador, versiones, intento, duración y códigos HTTP o WebSocket disponibles.

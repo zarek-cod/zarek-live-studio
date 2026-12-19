@@ -239,7 +239,7 @@
           "pattern": "^[a-f0-9]{32}$"
         },
         "op": {
-          "const": "loadVoice"
+          "enum": ["loadVoice", "voiceIdentity"]
         },
         "args": {
           "type": "object",
@@ -329,6 +329,28 @@
         "op",
         "args"
       ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {"const": 1},
+        "id": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
+        "op": {"const": "convert"},
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "voiceId": {"type": "string", "minLength": 1, "maxLength": 80},
+            "mode": {"enum": ["auto", "cpu", "gaming", "quality", "gpu"]},
+            "pitch": {"type": "number", "minimum": -24, "maximum": 24},
+            "indexRate": {"type": "number", "minimum": 0, "maximum": 1},
+            "protect": {"type": "number", "minimum": 0, "maximum": 0.5}
+          },
+          "required": ["voiceId", "mode", "pitch"]
+        }
+      },
+      "required": ["v", "id", "op", "args"]
     },
     {
       "type": "object",

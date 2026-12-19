@@ -12,6 +12,12 @@ Tras preparar las dependencias de voz y compilar Release, ejecuta `scripts/test-
 
 Consulta el [informe de la fase](test-reports/phase-02-report.md) y los [benchmarks](test-reports/phase-02-voice-benchmarks.md).
 
+## Fase 03
+
+Ejecuta `scripts/test-voice.ps1 -Configuration Release` para las regresiones anteriores y los casos de importación, permisos, huellas, ZIP, persistencia, catálogo de 420 entradas y conversión PCM de las voces originales. `scripts/benchmark-character-voices.ps1` mide 12 cambios de voz y repite las pruebas de los motores naturales. Guarda los WAV y datos de banco bajo `artifacts/reports/phase-03`.
+
+El harness WPF `Zarek.Live.Performance.exe <directorio> --catalog` prueba la búsqueda, que una ficha con permisos pendientes tenga sus acciones de modelo inhabilitadas, favoritos y reproducción de una voz original. `--voice` comprueba lectura de un comentario simulado y cancelación. Consulta el [informe de fase](test-reports/phase-03-report.md) y los [benchmarks](test-reports/phase-03-voice-benchmarks.md).
+
 ## Estrategia para las siguientes fases
 
 ## Capas

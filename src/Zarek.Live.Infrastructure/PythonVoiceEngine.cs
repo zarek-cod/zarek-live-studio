@@ -5,7 +5,7 @@ using Zarek.Live.Core;
 
 namespace Zarek.Live.Infrastructure;
 
-public sealed class PythonVoiceEngine : IVoiceEngine
+public sealed class PythonVoiceEngine : IVoiceEngine, IVoiceModelIdentitySource
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
         { UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Skip };
@@ -14,25 +14,34 @@ public sealed class PythonVoiceEngine : IVoiceEngine
     private readonly string home;
     private readonly string entry;
     private readonly string manifest;
+    private readonly string python;
     private readonly string models;
     private readonly DiagnosticLog diagnostic;
+    private readonly string expectedEngine;
+    private readonly TimeSpan workTimeout;
     private readonly SemaphoreSlim gate = new(1);
     private VoiceProcess? process;
     private readonly string work;
     private bool disposed;
 
-    public PythonVoiceEngine(string? home = null, string? servicePath = null, string? manifestPath = null, string? modelsPath = null)
+    public PythonVoiceEngine(string? home = null, string? servicePath = null, string? manifestPath = null,
+        string? modelsPath = null, string expectedEngine = "", TimeSpan? workTimeout = null, string? pythonHome = null)
     {
         this.home = Path.GetFullPath(home ?? DefaultHome);
         (entry, manifest) = servicePath is null || manifestPath is null
             ? Locate() : (Path.GetFullPath(servicePath), Path.GetFullPath(manifestPath));
         models = modelsPath is null ? Path.Combine(this.home, "models") : Path.GetFullPath(modelsPath);
+        python = Path.Combine(pythonHome is null ? this.home : Path.GetFullPath(pythonHome), ".venv", "Scripts", "python.exe");
+        this.expectedEngine = expectedEngine;
+        this.workTimeout = workTimeout ?? TimeSpan.FromSeconds(90);
         diagnostic = new DiagnosticLog(this.home, "voice.log");
         work = Path.Combine(this.home, "temp", Guid.NewGuid().ToString("N"));
     }
 
     public static string DefaultHome => Environment.GetEnvironmentVariable("ZAREK_VOICE_HOME")
         is { Length: > 0 } path ? Path.GetFullPath(path) : Path.Combine(SettingsStore.DefaultDirectory, "voice");
+
+    internal bool Prepared => File.Exists(python) && File.Exists(entry) && File.Exists(manifest);
 
     public async Task<IReadOnlyList<VoiceProfile>> ListAsync(CancellationToken token) =>
         Decode<VoiceProfile[]>(await Call("listVoices", new { }, token).ConfigureAwait(false));
@@ -46,14 +55,45 @@ public sealed class PythonVoiceEngine : IVoiceEngine
     public async Task UnloadAsync(CancellationToken token) =>
         _ = await Call("unloadVoice", new { }, token).ConfigureAwait(false);
 
-    public async Task<SpeechResult> GenerateAsync(SpeechRequest request, CancellationToken token)
+    public async Task<VoiceModelIdentity?> IdentifyAsync(SpeechRequest request, CancellationToken token)
+    {
+        var response = await Call("voiceIdentity", new { voiceId = request.VoiceId, mode = ModeName(request.Mode) }, token)
+            .ConfigureAwait(false);
+        return Decode<VoiceModelIdentity>(response);
+    }
+
+    public Task<SpeechResult> GenerateAsync(SpeechRequest request, CancellationToken token) =>
+        RenderAsync("synthesize", request, new { voiceId = request.VoiceId, mode = ModeName(request.Mode),
+            text = request.Text, speed = request.Audio.Speed }, null, token);
+
+    internal Task<SpeechResult> ConvertAsync(SpeechRequest request, byte[] input, CancellationToken token) =>
+        RenderAsync("convert", request, new { voiceId = request.VoiceId, mode = ModeName(request.Mode),
+            pitch = request.Audio.Pitch }, input, token);
+
+    private async Task<SpeechResult> RenderAsync(string operation, SpeechRequest request, object args, byte[]? input,
+        CancellationToken token)
     {
         var id = Guid.NewGuid().ToString("N");
         var wav = Path.Combine(work, id + ".wav");
+        var source = Path.Combine(work, id + ".input.wav");
         try
         {
-            var response = await Call("synthesize", new { voiceId = request.VoiceId, mode = ModeName(request.Mode),
-                text = request.Text, speed = request.Audio.Speed }, token, id).ConfigureAwait(false);
+            if (input is not null)
+            {
+                if (input.Length is < 44 or > MaxWav)
+                    throw new VoiceFailure("audio_invalid");
+                Directory.CreateDirectory(work);
+                await File.WriteAllBytesAsync(source, input, token).ConfigureAwait(false);
+            }
+            var response = await Call(operation, args, token, id).ConfigureAwait(false);
+            var engine = StringField(response, "engine");
+            var suppliedVoice = StringField(response, "voiceId");
+            var revision = StringField(response, "revision");
+            var model = StringField(response, "model");
+            if (suppliedVoice.Length > 0 && suppliedVoice != request.VoiceId ||
+                expectedEngine.Length > 0 && (engine != expectedEngine || suppliedVoice != request.VoiceId ||
+                    string.IsNullOrWhiteSpace(revision)))
+                throw new VoiceFailure("voice_mismatch");
             var expected = response.GetProperty("bytes").GetInt32();
             if (expected is < 44 or > MaxWav || !File.Exists(wav) || File.GetAttributes(wav).HasFlag(FileAttributes.ReparsePoint))
                 throw new VoiceFailure("audio_invalid");
@@ -71,8 +111,12 @@ public sealed class PythonVoiceEngine : IVoiceEngine
             var generation = response.GetProperty("synthesisMs").GetDouble();
             if (!double.IsFinite(seconds) || seconds <= 0 || !double.IsFinite(generation) || generation < 0)
                 throw new VoiceFailure("audio_invalid");
-            return new(request.VoiceId, response.GetProperty("engine").GetString() ?? "", data, seconds, generation,
-                OptionalNumber(response, "loadMs"), OptionalNumber(response, "firstChunkMs"));
+            var provider = response.TryGetProperty("provider", out var value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString() : null;
+            return new(request.VoiceId, engine, data, seconds, generation,
+                OptionalNumber(response, "loadMs"), OptionalNumber(response, "firstChunkMs"),
+                ConversionMs: OptionalNumber(response, "conversionMs"),
+                Provider: provider is "CPU" or "CUDA" ? provider : "", Model: model, Revision: revision);
         }
         catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException)
         {
@@ -81,6 +125,7 @@ public sealed class PythonVoiceEngine : IVoiceEngine
         finally
         {
             TryDelete(wav);
+            TryDelete(source);
             TryDelete(Path.ChangeExtension(wav, ".part"));
             TryDelete(Path.ChangeExtension(wav, ".txt"));
         }
@@ -110,7 +155,7 @@ public sealed class PythonVoiceEngine : IVoiceEngine
             var requestId = id ?? Guid.NewGuid().ToString("N");
             try
             {
-                return await process.Send(op, args, requestId, TimeSpan.FromSeconds(90), token).ConfigureAwait(false);
+                return await process.Send(op, args, requestId, workTimeout, token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -136,7 +181,6 @@ public sealed class PythonVoiceEngine : IVoiceEngine
 
     private VoiceProcess Start()
     {
-        var python = Path.Combine(home, ".venv", "Scripts", "python.exe");
         if (!File.Exists(python))
             throw new VoiceFailure("python_missing");
         if (!File.Exists(entry) || !File.Exists(manifest))
@@ -166,6 +210,13 @@ public sealed class PythonVoiceEngine : IVoiceEngine
         await running.DisposeAsync().ConfigureAwait(false);
     }
 
+    internal async Task ReleaseWorkerAsync(CancellationToken token)
+    {
+        await gate.WaitAsync(token).ConfigureAwait(false);
+        try { await DropProcess().ConfigureAwait(false); }
+        finally { gate.Release(); }
+    }
+
     private static (string, string) Locate()
     {
         var bundled = Path.Combine(AppContext.BaseDirectory, "voice-engine");
@@ -183,6 +234,9 @@ public sealed class PythonVoiceEngine : IVoiceEngine
 
     private static double? OptionalNumber(JsonElement value, string name) =>
         value.TryGetProperty(name, out var number) && number.ValueKind == JsonValueKind.Number ? number.GetDouble() : null;
+    private static string StringField(JsonElement value, string name) =>
+        value.TryGetProperty(name, out var item) && item.ValueKind == JsonValueKind.String &&
+        item.GetString() is { Length: <= 256 } text ? text : "";
     private static string ModeName(VoiceMode mode) => mode.ToString().ToLowerInvariant();
 
     private static T Decode<T>(JsonElement result) where T : class

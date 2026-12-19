@@ -21,7 +21,8 @@ MODES = ("auto", "cpu", "gaming", "quality", "gpu")
 ARGUMENTS = {
     "initialize": set(), "getCapabilities": set(), "listEngines": set(), "listVoices": set(),
     "health": set(), "getMetrics": set(), "unloadVoice": set(), "shutdown": set(),
-    "loadVoice": {"voiceId", "mode"}, "synthesize": {"voiceId", "mode", "text", "speed"}, "cancel": {"target"},
+    "loadVoice": {"voiceId", "mode"}, "voiceIdentity": {"voiceId", "mode"},
+    "synthesize": {"voiceId", "mode", "text", "speed"}, "cancel": {"target"},
 }
 LOG = logging.getLogger("zarek.voice")
 
@@ -46,7 +47,7 @@ def request(raw):
         raise VoiceFault("protocol")
     if not isinstance(op, str) or op not in ARGUMENTS or not isinstance(args, dict) or args.keys() != ARGUMENTS[op]:
         raise VoiceFault("protocol")
-    if op in ("loadVoice", "synthesize") and (
+    if op in ("loadVoice", "voiceIdentity", "synthesize") and (
         not isinstance(args["voiceId"], str) or not 1 <= len(args["voiceId"]) <= 80 or args["mode"] not in MODES
     ):
         raise VoiceFault("parameters")
@@ -61,10 +62,11 @@ def request(raw):
 
 
 class Server:
-    def __init__(self, catalog, output, network_guard):
+    def __init__(self, catalog, output, network_guard, cuda_requested=False):
         self.catalog = catalog
         self.output = output
         self.engines = {"kokoro": KokoroEngine(catalog), "piper": PiperEngine(catalog, network_guard)}
+        self.cuda_ready = cuda_requested and self.engines["kokoro"].probe_cuda()
         self.executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
         self.gate = threading.Lock()
         self.pipe = threading.Lock()
@@ -87,7 +89,7 @@ class Server:
         if op == "listEngines":
             return [{"id": name, "available": self.catalog.installed_engine(name)} for name in self.engines]
         if op in ("initialize", "getCapabilities"):
-            return {"python": sys.version.split()[0], "pid": os.getpid(), "providers": ["CPU"],
+            return {"python": sys.version.split()[0], "pid": os.getpid(), "providers": ["CPU", "CUDA"] if self.cuda_ready else ["CPU"],
                     "maxText": MAX_TEXT, "highQuality": self.catalog.present("kokoro-v1.0.onnx")}
         if op == "getMetrics":
             with self.gate:
@@ -104,7 +106,7 @@ class Server:
 
     def dispatch(self, message):
         identifier, op, args = message["id"], message["op"], message["args"]
-        if op not in ("loadVoice", "synthesize", "unloadVoice"):
+        if op not in ("loadVoice", "voiceIdentity", "synthesize", "unloadVoice"):
             self.reply(identifier, self.lightweight(op, args))
             return
         with self.gate:
@@ -159,9 +161,13 @@ class Server:
     def voice_operation(self, op, args, path, temp, stop):
         voice = self.catalog.find(args["voiceId"])
         mode = args["mode"]
-        if mode == "gpu":
-            raise VoiceFault("gpu_unavailable")
         engine_name = voice["engine"]
+        if mode == "gpu" and (not self.cuda_ready or engine_name != "kokoro"):
+            raise VoiceFault("gpu_unavailable")
+        if op == "voiceIdentity":
+            if not self.catalog.installed_engine(engine_name):
+                raise VoiceFault("engine_missing")
+            return self.catalog.identity(voice, mode, verify=True)
         if self.last_used and self.last_used != engine_name:
             self.engines[self.last_used].unload()
         self.last_used = engine_name
@@ -185,7 +191,8 @@ class Server:
             if wav.getnchannels() != 1 or wav.getsampwidth() != 2 or duration <= 0:
                 raise VoiceFault("audio_invalid")
         os.replace(temp, path)
-        return {**metrics, "engine": engine_name, "seconds": duration, "bytes": count}
+        return {**metrics, **self.catalog.identity(voice, mode), "engine": engine_name,
+                "voiceId": voice["id"], "seconds": duration, "bytes": count}
 
     def close(self):
         with self.gate:
@@ -214,7 +221,8 @@ def main():
     output = args.output.resolve(strict=True)
     if args.output.is_symlink() or not stat.S_ISDIR(output.stat().st_mode):
         raise VoiceFault("audio_path")
-    server = Server(Catalog(args.manifest, args.models), output, guard)
+    server = Server(Catalog(args.manifest, args.models), output, guard,
+                    cuda_requested=os.environ.get("ZAREK_VOICE_CUDA") == "1")
     try:
         while raw := sys.stdin.buffer.readline(MAX_LINE + 1):
             if len(raw) > MAX_LINE:
