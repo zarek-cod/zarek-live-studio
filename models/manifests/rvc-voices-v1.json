@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "voices": [
+    {
+      "id": "rvc.saisho-utane",
+      "engine": "rvc",
+      "name": "Saisho Utane",
+      "locale": "es-419",
+      "gender": "neutral",
+      "description": "Modelo original autorizado de Saisho Utane. Convierte audio base en español con RVC v2.",
+      "sampleRate": 48000,
+      "license": "CC BY 4.0",
+      "attribution": "Voice model created by Saisho Utane, CC BY 4.0. Converted to SafeTensors by Zarek Live Studio.",
+      "source": "https://huggingface.co/Saisho-Utane/Saisho-Model-RVC/tree/7a61b17e4f014fc5013a489f2b5cd3a7ee9e2b1a",
+      "sourceRevision": "7a61b17e4f014fc5013a489f2b5cd3a7ee9e2b1a",
+      "model": "saisho.safetensors",
+      "config": "saisho.json"
+    }
+  ]
+}

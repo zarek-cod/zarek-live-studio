@@ -1,0 +1,3 @@
+# Optional FAISS for the verified Saisho index, Windows x64, CPython 3.12.
+# Requires the pinned NumPy and packaging wheels from requirements-qwen-cu130-win-x64-py312.lock.
+faiss-cpu==1.16.1 --hash=sha256:80a9956fd5831193a68f055b05dca70dd9ef0340827d68dc2e19f73530c64722

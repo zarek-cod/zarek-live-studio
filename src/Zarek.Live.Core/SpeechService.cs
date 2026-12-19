@@ -5,7 +5,8 @@ namespace Zarek.Live.Core;
 public sealed class SpeechService : ISpeechService
 {
     private sealed record Job(Func<CancellationToken, Task> Work, CancellationToken Token);
-    private sealed record CacheKey(string Text, string Voice, string BaseVoice, VoiceMode Mode, int Volume, double Speed, int Pitch, bool Normalize);
+    private sealed record CacheKey(string Text, string Voice, string BaseVoice, VoiceModelIdentity? Model,
+        VoiceMode Mode, int Volume, double Speed, int Pitch, bool Normalize);
     private const int CacheBytes = 24 * 1024 * 1024;
     private readonly Channel<Job> queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(8)
         { SingleReader = true, FullMode = BoundedChannelFullMode.Wait });
@@ -71,17 +72,29 @@ public sealed class SpeechService : ISpeechService
     {
         var cacheable = !request.VoiceId.StartsWith("preview.", StringComparison.Ordinal) &&
             !request.VoiceId.StartsWith("custom.", StringComparison.Ordinal);
-        var key = new CacheKey(request.Text, request.VoiceId, request.BaseVoiceId, request.Mode, request.Audio.Volume, request.Audio.Speed,
+        VoiceModelIdentity? model = null;
+        if (cacheable && engine is IVoiceModelIdentitySource resolver)
+        {
+            try { model = await resolver.IdentifyAsync(request, token).ConfigureAwait(false); }
+            catch (VoiceFailure) { }
+            cacheable = model is not null;
+        }
+        var key = new CacheKey(request.Text, request.VoiceId, request.BaseVoiceId, model,
+            request.Mode, request.Audio.Volume, request.Audio.Speed,
             request.Audio.Pitch, request.Audio.Normalize);
-        for (var node = cache.First; node is not null; node = node.Next)
+        for (var node = cacheable ? cache.First : null; node is not null; node = node.Next)
         {
             if (node.Value.Key != key) continue;
             cache.Remove(node);
             cache.AddFirst(node);
-            return node.Value.Result with { Cached = true, SynthesisMs = 0, LoadMs = null, FirstChunkMs = null };
+            return node.Value.Result with
+            {
+                Cached = true, SynthesisMs = 0, LoadMs = null, FirstChunkMs = null, ConversionMs = null
+            };
         }
 
         SpeechResult result;
+        var expectedVoice = request.VoiceId;
         try { result = await engine.GenerateAsync(request, token).ConfigureAwait(false); }
         catch (VoiceFailure error) when (MayFallback(request, error))
         {
@@ -91,10 +104,15 @@ public sealed class SpeechService : ISpeechService
 
             var mode = request.Mode == VoiceMode.Gpu || request.Mode == VoiceMode.Quality && !alternate.HighQuality
                 ? VoiceMode.Auto : request.Mode;
+            expectedVoice = alternate.Id;
             result = await engine.GenerateAsync(request with { VoiceId = alternate.Id, Mode = mode, BaseVoiceId = "" }, token)
                 .ConfigureAwait(false);
         }
-        var data = audio.Process(result.Wav, request.Audio, token);
+        if (result.VoiceId != expectedVoice || expectedVoice == request.VoiceId && model is not null &&
+            (model.Model != result.Model || model.Revision != result.Revision))
+            throw new VoiceFailure("voice_mismatch");
+        var audioSettings = result.Engine == "rvc" ? request.Audio with { Pitch = 0 } : request.Audio;
+        var data = audio.Process(result.Wav, audioSettings, token);
         result = result with { Wav = data };
 
         // A temporary failure should not turn the alternate voice into a cached answer for the preferred voice.

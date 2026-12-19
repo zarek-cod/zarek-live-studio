@@ -21,7 +21,8 @@ MODES = ("auto", "cpu", "gaming", "quality", "gpu")
 ARGUMENTS = {
     "initialize": set(), "getCapabilities": set(), "listEngines": set(), "listVoices": set(),
     "health": set(), "getMetrics": set(), "unloadVoice": set(), "shutdown": set(),
-    "loadVoice": {"voiceId", "mode"}, "synthesize": {"voiceId", "mode", "text", "speed"}, "cancel": {"target"},
+    "loadVoice": {"voiceId", "mode"}, "voiceIdentity": {"voiceId", "mode"},
+    "synthesize": {"voiceId", "mode", "text", "speed"}, "cancel": {"target"},
 }
 LOG = logging.getLogger("zarek.voice")
 
@@ -46,7 +47,7 @@ def request(raw):
         raise VoiceFault("protocol")
     if not isinstance(op, str) or op not in ARGUMENTS or not isinstance(args, dict) or args.keys() != ARGUMENTS[op]:
         raise VoiceFault("protocol")
-    if op in ("loadVoice", "synthesize") and (
+    if op in ("loadVoice", "voiceIdentity", "synthesize") and (
         not isinstance(args["voiceId"], str) or not 1 <= len(args["voiceId"]) <= 80 or args["mode"] not in MODES
     ):
         raise VoiceFault("parameters")
@@ -105,7 +106,7 @@ class Server:
 
     def dispatch(self, message):
         identifier, op, args = message["id"], message["op"], message["args"]
-        if op not in ("loadVoice", "synthesize", "unloadVoice"):
+        if op not in ("loadVoice", "voiceIdentity", "synthesize", "unloadVoice"):
             self.reply(identifier, self.lightweight(op, args))
             return
         with self.gate:
@@ -163,6 +164,10 @@ class Server:
         engine_name = voice["engine"]
         if mode == "gpu" and (not self.cuda_ready or engine_name != "kokoro"):
             raise VoiceFault("gpu_unavailable")
+        if op == "voiceIdentity":
+            if not self.catalog.installed_engine(engine_name):
+                raise VoiceFault("engine_missing")
+            return self.catalog.identity(voice, mode, verify=True)
         if self.last_used and self.last_used != engine_name:
             self.engines[self.last_used].unload()
         self.last_used = engine_name
@@ -186,7 +191,8 @@ class Server:
             if wav.getnchannels() != 1 or wav.getsampwidth() != 2 or duration <= 0:
                 raise VoiceFault("audio_invalid")
         os.replace(temp, path)
-        return {**metrics, "engine": engine_name, "seconds": duration, "bytes": count}
+        return {**metrics, **self.catalog.identity(voice, mode), "engine": engine_name,
+                "voiceId": voice["id"], "seconds": duration, "bytes": count}
 
     def close(self):
         with self.gate:

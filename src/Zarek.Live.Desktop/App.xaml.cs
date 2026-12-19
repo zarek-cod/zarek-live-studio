@@ -42,6 +42,7 @@ public partial class App : Application
         IVoiceEngine engine = new PythonVoiceEngine();
         if (library is not null)
             engine = new CharacterVoiceEngine(engine, library);
+        engine = VoiceEngineRouter.Create(engine);
         var voice = new VoiceViewModel(engine, new SpeechService(engine, audio), audio, settings, library);
         MainWindow = new MainWindow(viewModel, voice)
         {

@@ -65,7 +65,7 @@ public partial class MainWindow : Window
         if (voice is null || closing || EventGrid.SelectedItem is not EventRow { Category: EventType.Comment } row)
             return;
         VoiceTab.IsSelected = true;
-        await voice.SpeakCommentAsync(row.Content);
+        await voice.SpeakCommentAsync(row.Content, row.Origin == "Real" && viewModel.IsConnected && !viewModel.IsSimulation);
     }
 
     private static ScrollViewer? FindScrollViewer(DependencyObject root)

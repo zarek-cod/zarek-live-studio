@@ -23,8 +23,10 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
     private Task? operation;
     private CancellationTokenSource? active;
     private SpeechResult? result;
-    private bool canExport;
     private VoiceProfile? selected;
+    private string? selectedCardId;
+    private string selectedVoiceId;
+    private long selectionEpoch;
     private string defaultVoice;
     private string defaultEngine;
     private AudioSettings defaults;
@@ -42,6 +44,7 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
     private bool preload;
     private bool highQuality;
     private bool cuda;
+    private bool enableLiveFallback;
     private bool loading;
     private bool closing;
     private string fallback;
@@ -52,6 +55,9 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
     private string error = "";
     private string runtime = "";
     private string lastEngine = "—";
+    private string lastVoice = "—";
+    private string lastModel = "";
+    private string lastProvider = "—";
     private string actualDevice = "—";
 
     public VoiceViewModel(IVoiceEngine engine, ISpeechService service, IAudioOutput output, VoiceSettings? preferences,
@@ -62,10 +68,12 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         this.output = output;
         var settings = (preferences ?? new()).Validated();
         defaultVoice = settings.Voice;
+        selectedVoiceId = settings.SelectedVoice;
         defaultEngine = settings.Engine;
         defaults = settings.Audio!;
         defaultMode = settings.Mode;
         fallback = settings.Fallback;
+        enableLiveFallback = settings.EnableLiveFallback;
         preload = settings.Preload;
         favorites.UnionWith(settings.Favorites!);
         profiles = settings.CharacterProfiles ?? [];
@@ -74,8 +82,8 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
 
         Generate = new(() => Start(Text), () => CanGenerate);
         Stop = new(() => active?.Cancel(), () => active is { IsCancellationRequested: false });
-        Repeat = new(StartRepeat, () => CanEdit && result is not null);
-        Export = new(ExportWav, () => CanEdit && result is not null && canExport);
+        Repeat = new(StartRepeat, () => CanEdit && HasSelectedAudio);
+        Export = new(ExportWav, CanExport);
         Refresh = new(() => initialLoad = LoadAsync(), () => CanEdit);
         RefreshDevices = new(() => _ = LoadDevices(), () => CanEdit);
         Reset = new(ResetSettings, () => CanEdit);
@@ -83,7 +91,7 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         SetDefault = new(MakeDefault, () => CanEdit && Selected is not null);
         CompareBase = new(StartBase, () => CanGenerate && CanChooseBase && ActiveBase is not null);
         Library = new(library, settings.CharacterStorage, favorites, () => !Busy && !closing, SelectVoice,
-            TryVoiceAsync, PreviewImportAsync, () => LoadAsync());
+            TryVoiceAsync, PreviewImportAsync, engine.UnloadAsync, () => LoadAsync());
         Library.ActivityChanged += Changed;
     }
 
@@ -117,14 +125,23 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
     public bool Busy => active is not null;
     public bool CanEdit => !Busy && !loading && !closing && !Library.Busy;
     public bool CanGenerate => CanEdit && Selected is not null && !string.IsNullOrWhiteSpace(Text);
-    public bool CanChooseBase => Selected?.Engine is "original" or "custom";
+    private bool HasSelectedAudio => Selected is { } current && result is { } audio &&
+        current.Id == audio.VoiceId && current.Engine == audio.Engine;
+    private bool CanExport() => CanEdit && HasSelectedAudio && Selected is { } voice && Library.ExportAllowed(voice.Id);
+    public bool CanChooseBase => Selected?.Engine is "original" or "custom" or "rvc";
     public string State { get => state; private set => Set(ref state, value); }
     public string Detail { get => detail; private set => Set(ref detail, value); }
     public string Error { get => error; private set => Set(ref error, value); }
     public string Runtime { get => runtime; private set => Set(ref runtime, value); }
     public string ActualDevice { get => actualDevice; private set => Set(ref actualDevice, value); }
     public string LastEngine { get => lastEngine; private set => Set(ref lastEngine, value); }
-    public string ActiveVoice => Selected?.Label ?? "Elige una voz funcional en la biblioteca";
+    public string LastVoice { get => lastVoice; private set => Set(ref lastVoice, value); }
+    public string LastModel { get => lastModel; private set => Set(ref lastModel, value); }
+    public string LastProvider { get => lastProvider; private set => Set(ref lastProvider, value); }
+    public string ActiveVoice => Library.Selected?.Name ?? "Selecciona una voz instalada";
+    public string SelectionDetails => Selected is { } voice
+        ? $"{EngineName(voice.Engine)} · {voice.Id}"
+        : Library.Selected is { } card ? $"Reproducción deshabilitada · {card.State}" : "";
     public string DefaultVoiceLabel => voices.FirstOrDefault(voice => voice.Id == defaultVoice)?.Name
         ?? "Pendiente de instalación";
     public VoiceProfile? Selected => selected;
@@ -134,6 +151,8 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         {
             if (Selected is null) return null;
             var id = BaseVoice.Length == 0 ? Library.DefaultBaseVoice(Selected.Id) : BaseVoice;
+            if (id.Length == 0 && Selected.Engine == "rvc")
+                id = "kokoro.ef_dora";
             return voices.FirstOrDefault(voice => voice.Id == id && voice.Installed);
         }
     }
@@ -144,12 +163,14 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         {
             if (Set(ref baseVoice, value ?? ""))
             {
+                ClearAudio();
                 SetModes(Mode?.Value ?? defaultMode);
                 CompareBase?.Refresh();
             }
         }
     }
     public string Fallback { get => fallback; set => Set(ref fallback, value ?? ""); }
+    public bool EnableLiveFallback { get => enableLiveFallback; set => Set(ref enableLiveFallback, value); }
     public Choice<VoiceMode>? Mode { get => mode; set => Set(ref mode, value); }
     public AudioDevice? Device
     {
@@ -191,7 +212,7 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
                 profiles[defaultVoice] = CurrentProfile();
         }
         return new(defaultEngine, defaultVoice, defaults, defaultMode, Preload, Fallback,
-            favorites.ToArray(), profiles, Library.StoragePreference);
+            favorites.ToArray(), profiles, Library.StoragePreference, EnableLiveFallback, selectedVoiceId);
     }
 
     private AudioSettings CurrentAudio() => new(Volume, Speed, Pitch, preferredDevice, Normalize);
@@ -211,7 +232,9 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         var devicesTask = LoadDevices();
         try
         {
-            Library.Rebuild(voices, Selected?.Id, cuda);
+            if (voices.Count == 0)
+                Library.Rebuild(voices, null, cuda);
+            var resumeId = Library.Selected?.Id ?? (selectedVoiceId.Length == 0 ? defaultVoice : selectedVoiceId);
             var previousId = Selected?.Id;
             var previous = CurrentProfile();
             var caps = await engine.CapabilitiesAsync(lifetime.Token);
@@ -219,26 +242,23 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
             voices = loaded;
             highQuality = caps.HighQuality;
             cuda = caps.Providers.Any(provider => provider is "CUDA" or "CUDAExecutionProvider");
-            var chosen = loaded.FirstOrDefault(voice => voice.Id == (Selected?.Id ?? defaultVoice) && voice.Installed)
-                ?? loaded.FirstOrDefault(voice => voice.Engine == defaultEngine && voice.Installed)
-                ?? loaded.FirstOrDefault(voice => voice.Installed);
             BaseVoiceOptions = [new("", "Voz base del perfil"), .. loaded
                 .Where(voice => voice.Installed && supportedBases.Contains(voice.Id, StringComparer.Ordinal))
                 .Select(voice => new Choice<string>(voice.Id, voice.Label))];
             Notify(nameof(BaseVoiceOptions));
-            SelectVoice(chosen);
-            if (chosen?.Id == previousId && previousId is not null)
+            Library.Rebuild(loaded, resumeId, cuda);
+            if (Selected?.Id == previousId && previousId is not null)
                 Apply(previous);
             Notify(nameof(DefaultVoiceLabel));
-            Library.Rebuild(loaded, chosen?.Id, cuda);
             CompareBase.Refresh();
-            Runtime = $"Python {caps.Python} · " + (cuda ? "ONNX CPU y CUDA" : "ONNX CPU");
-            State = chosen is null ? "Instalación de voces pendiente" : "Listo";
-            if (warm && chosen is { Engine: "kokoro" })
+            Runtime = caps.Python.Length > 0 ? $"Python {caps.Python} · Kokoro " + (cuda ? "CPU y CUDA" : "CPU") : "";
+            State = Selected is null ? "Sin voz activa" : "Listo";
+            if (warm && Selected is { Engine: "kokoro" } chosen)
             {
                 State = "Precargando Kokoro";
                 await engine.LoadAsync(chosen.Id, Mode?.Value ?? VoiceMode.Auto, lifetime.Token);
-                State = "Listo · Kokoro cargado";
+                if (Selected?.Id == chosen.Id)
+                    State = "Listo · Kokoro cargado";
             }
         }
         catch (OperationCanceledException) when (closing) { }
@@ -269,13 +289,16 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
 
     private void SetModes(VoiceMode selectedMode)
     {
-        var options = new List<Choice<VoiceMode>>
+        var options = Selected?.Engine == "qwen3-tts"
+            ? [new Choice<VoiceMode>(VoiceMode.Auto, "Automático · CUDA")]
+            : new List<Choice<VoiceMode>>
         {
             new(VoiceMode.Auto, "Automático · CPU"), new(VoiceMode.Cpu, "CPU"), new(VoiceMode.Gaming, "Gaming · CPU limitado")
         };
         var ready = SupportsFp32(Selected, BaseVoice);
         if (highQuality && ready) options.Add(new(VoiceMode.Quality, "Alta calidad · Kokoro FP32"));
-        if (cuda && ready) options.Add(new(VoiceMode.Gpu, "GPU · CUDA · Kokoro FP32"));
+        if (SupportsGpu(Selected, BaseVoice))
+            options.Add(new(VoiceMode.Gpu, Selected?.Engine == "rvc" ? "GPU · CUDA · RVC" : "GPU · CUDA · Kokoro FP32"));
         modes = options;
         Notify(nameof(Modes));
         Mode = modes.FirstOrDefault(item => item.Value == selectedMode) ?? modes[0];
@@ -293,15 +316,22 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         SetModes(profile.Mode);
     }
 
-    private void SelectVoice(VoiceProfile? voice)
+    private void SelectVoice(VoiceCard? card)
     {
-        if (selected?.Id == voice?.Id)
+        var voice = card?.Playable == true ? card.Voice : null;
+        if (selectedCardId == card?.Id && selected?.Id == voice?.Id && selected?.Engine == voice?.Engine &&
+            selected?.Model == voice?.Model && selected?.Revision == voice?.Revision)
         {
             if (Set(ref selected, voice, nameof(Selected)))
                 SetModes(Mode?.Value ?? defaultMode);
             return;
         }
 
+        selectedCardId = card?.Id;
+        selectionEpoch++;
+        active?.Cancel();
+        ClearAudio();
+        Error = "";
         if (selected?.Id == defaultVoice)
         {
             defaults = CurrentAudio();
@@ -309,8 +339,13 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         }
         Set(ref selected, voice, nameof(Selected));
         if (voice is not null)
+        {
+            selectedVoiceId = voice.Id;
             Apply(profiles.GetValueOrDefault(voice.Id) ?? new(defaults, defaultMode));
+        }
+        State = voice is null ? "Sin voz activa" : "Listo";
         Notify(nameof(ActiveVoice));
+        Notify(nameof(SelectionDetails));
         Notify(nameof(CanChooseBase));
         Changed();
     }
@@ -334,27 +369,29 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         State = "Voz predeterminada guardada";
     }
 
-    public async Task SpeakCommentAsync(string comment)
+    public async Task SpeakCommentAsync(string comment, bool live = false)
     {
         await InitializeAsync();
-        if (Selected is null || !CanEdit) return;
+        if (Selected is not { } voice || !CanEdit) return;
         Text = comment;
-        Start(comment);
+        var backup = live && EnableLiveFallback ? Fallback : "";
+        operation = SynthesizeAsync(voice, comment, CurrentProfile(), backup, rememberAudio: true, lifetime.Token);
+        await operation;
     }
 
     private void Start(string value)
     {
         if (Selected is not { } voice || !CanGenerate) return;
-        operation = SynthesizeAsync(voice.Id, value, CurrentProfile(), Fallback, Library.ExportAllowed(voice.Id), lifetime.Token);
+        operation = SynthesizeAsync(voice, value, CurrentProfile(), "", rememberAudio: true, lifetime.Token);
     }
 
     private Task TryVoiceAsync(VoiceProfile voice, CancellationToken token)
     {
         var profile = ProfileFor(voice);
-        if (profile.Mode == VoiceMode.Gpu && !cuda ||
-            (profile.Mode is VoiceMode.Quality or VoiceMode.Gpu) && !SupportsFp32(voice, profile.BaseVoiceId))
+        if (profile.Mode == VoiceMode.Gpu && !SupportsGpu(voice, profile.BaseVoiceId) ||
+            profile.Mode == VoiceMode.Quality && !SupportsFp32(voice, profile.BaseVoiceId))
             profile = profile with { Mode = VoiceMode.Auto };
-        operation = SynthesizeAsync(voice.Id, Text, profile, "", Library.ExportAllowed(voice.Id), token);
+        operation = SynthesizeAsync(voice, Text, profile, "", rememberAudio: true, token);
         return operation;
     }
 
@@ -362,61 +399,102 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         voice is { Engine: "kokoro", Installed: true, HighQuality: true } || (voice?.Engine is "original" or "custom") &&
         voices.Any(basis => basis.Id == overrideId && basis is { Engine: "kokoro", Installed: true, HighQuality: true });
 
-    private Task PreviewImportAsync(CharacterVoiceEntry entry, CancellationToken token)
+    private bool SupportsGpu(VoiceProfile? voice, string overrideId) =>
+        voice is { Engine: "rvc", Installed: true, Providers: { } providers }
+            ? providers.Contains("CUDA", StringComparer.Ordinal)
+            : cuda && SupportsFp32(voice, overrideId);
+
+    private async Task PreviewImportAsync(CharacterVoiceEntry entry, CancellationToken token)
     {
-        operation = SynthesizeAsync(entry.Id, Text, new(CurrentAudio()), "", false, token);
-        return operation;
+        var available = await engine.ListAsync(token);
+        var voice = available.FirstOrDefault(item => item.Id == entry.Id && item.Engine == entry.Engine && item.Installed)
+            ?? throw new VoiceFailure("preview_requires_base");
+        operation = SynthesizeAsync(voice, Text, new(CurrentAudio()), "", rememberAudio: false, token);
+        await operation;
     }
 
     private void StartBase()
     {
-        if (Selected is not { } current || ActiveBase is not { } basis || !CanGenerate) return;
+        if (ActiveBase is not { } basis || !CanGenerate) return;
         var profile = CurrentProfile() with { BaseVoiceId = "" };
-        operation = SynthesizeAsync(basis.Id, Text, profile, "", Library.ExportAllowed(current.Id), lifetime.Token);
+        if (Selected?.Engine == "rvc")
+            profile = profile with { Mode = VoiceMode.Auto };
+        operation = SynthesizeAsync(basis, Text, profile, "", rememberAudio: false, lifetime.Token);
     }
 
-    private Task SynthesizeAsync(string id, string value, CharacterVoiceSettings profile, string backup,
-        bool allowExport, CancellationToken token) => Run(async scope =>
+    private Task SynthesizeAsync(VoiceProfile voice, string value, CharacterVoiceSettings profile, string backup,
+        bool rememberAudio, CancellationToken token)
     {
-        var total = Stopwatch.StartNew();
-        double? readyMs = null;
-        var progress = new Progress<VoiceEngineStatus>(status =>
+        ClearAudio();
+        return Run(async scope =>
         {
-            if (active?.Token == scope && !scope.IsCancellationRequested)
+            var total = Stopwatch.StartNew();
+            var playbackStarted = false;
+            var progress = new Progress<VoiceEngineStatus>(status =>
             {
-                if (status == VoiceEngineStatus.Playing)
-                    readyMs = total.Elapsed.TotalMilliseconds;
-                State = Stage(status);
-            }
-        });
-        var speech = await service.SpeakAsync(new(value, id, profile.Audio, profile.Mode, backup, profile.BaseVoiceId),
-            true, progress, scope);
-        result = speech;
-        canExport = allowExport;
-        LastEngine = speech.VoiceId == id ? EngineName(speech.Engine) : $"Respaldo · {EngineName(speech.Engine)} · {speech.VoiceId}";
-        ActualDevice = speech.Device?.Name ?? Device?.Name ?? "Predeterminado de Windows";
-        var synthesis = speech.Cached ? "caché" : $"{speech.SynthesisMs:N0} ms";
-        var load = speech.LoadMs is { } loaded ? $" · carga {loaded:N0} ms" : "";
-        var conversion = speech.ConversionMs is { } elapsed ? $" · efecto {elapsed:N0} ms" : "";
-        var ready = readyMs is { } valueMs ? $" · hasta reproducción {valueMs:N0} ms" : "";
-        var provider = string.IsNullOrWhiteSpace(speech.Provider) ? "" : $" · {speech.Provider}";
-        Detail = $"Síntesis {synthesis}{load}{conversion}{ready} · audio {speech.DurationSeconds:N2} s · total {total.Elapsed.TotalSeconds:N2} s{provider}";
-        Library.Track(speech.VoiceId, speech.Cached ? null : speech.SynthesisMs);
-    }, token);
+                if (!playbackStarted && active?.Token == scope && !scope.IsCancellationRequested &&
+                    status is VoiceEngineStatus.Queued or VoiceEngineStatus.Loading or VoiceEngineStatus.Generating)
+                    State = Stage(status);
+            });
+            var request = new SpeechRequest(value, voice.Id, profile.Audio, profile.Mode, backup, profile.BaseVoiceId);
+            var speech = await service.SpeakAsync(request, false, progress, scope);
+            scope.ThrowIfCancellationRequested();
+            var alternate = speech.VoiceId != voice.Id;
+            var actual = alternate && backup.Length > 0
+                ? voices.FirstOrDefault(candidate => candidate.Id == speech.VoiceId && candidate.Engine == backup && candidate.Installed)
+                : voice;
+            if (actual is null || actual.Id != speech.VoiceId || actual.Engine != speech.Engine ||
+                actual.Engine == "qwen3-tts" && actual.Revision.Length > 0 && actual.Revision != speech.Revision)
+                throw new VoiceFailure("voice_mismatch");
+
+            LastVoice = alternate ? $"Respaldo · {actual.Name}" : actual.Name;
+            LastEngine = EngineName(actual.Engine);
+            LastModel = string.Join(" · ", new[] { actual.Id, speech.Model,
+                speech.Revision.Length > 12 ? speech.Revision[..12] : speech.Revision }.Where(value => value.Length > 0));
+            LastProvider = string.IsNullOrWhiteSpace(speech.Provider) ? "No informado por el motor" : speech.Provider;
+            var readyMs = total.Elapsed.TotalMilliseconds;
+            playbackStarted = true;
+            State = "Reproduciendo";
+            var device = await service.ReplayAsync(speech.Wav, profile.Audio.Device, scope);
+            scope.ThrowIfCancellationRequested();
+            ActualDevice = device.Name;
+            if (rememberAudio && !alternate && Selected?.Id == speech.VoiceId)
+                result = speech;
+            var synthesis = speech.Cached ? "caché" : $"{speech.SynthesisMs:N0} ms";
+            var load = speech.LoadMs is { } loaded ? $" · carga {loaded:N0} ms" : "";
+            var conversion = speech.ConversionMs is { } elapsed
+                ? $" · {(speech.Engine == "rvc" ? "conversión RVC" : "efecto PCM")} {elapsed:N0} ms" : "";
+            Detail = $"Síntesis {synthesis}{load}{conversion} · hasta reproducción {readyMs:N0} ms · audio {speech.DurationSeconds:N2} s · total {total.Elapsed.TotalSeconds:N2} s";
+            Library.Track(speech.VoiceId, speech.Cached ? null : speech.SynthesisMs);
+        }, token);
+    }
+
+    private void ClearAudio()
+    {
+        result = null;
+        Detail = "";
+        LastVoice = LastEngine = LastProvider = ActualDevice = "—";
+        LastModel = "";
+        Repeat?.Refresh();
+        Export?.Refresh();
+    }
 
     private void StartRepeat()
     {
-        if (result is not { } last || !CanEdit) return;
+        if (result is not { } last || !CanEdit || !HasSelectedAudio) return;
         operation = Run(async token =>
         {
             State = "Reproduciendo";
-            ActualDevice = (await service.ReplayAsync(last.Wav, preferredDevice, token)).Name;
+            var device = await service.ReplayAsync(last.Wav, preferredDevice, token);
+            token.ThrowIfCancellationRequested();
+            ActualDevice = device.Name;
         }, lifetime.Token);
     }
 
     private async Task Run(Func<CancellationToken, Task> action, CancellationToken caller)
     {
         using var scope = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, caller);
+        var epoch = selectionEpoch;
         active = scope;
         Error = "";
         State = "En cola";
@@ -424,17 +502,24 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         try
         {
             await action(scope.Token);
-            State = "Listo";
+            if (epoch == selectionEpoch)
+                State = "Listo";
         }
-        catch (OperationCanceledException) { State = "Detenido"; }
+        catch (OperationCanceledException)
+        {
+            if (epoch == selectionEpoch) State = "Detenido";
+        }
         catch (VoiceFailure fault)
         {
+            if (epoch != selectionEpoch) return;
+            ClearAudio();
             State = "Error";
             Error = Message(fault.Code);
             if (fault.Code == "output_lost") await LoadDevices();
         }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
         {
+            if (epoch != selectionEpoch) return;
             State = "Error";
             Error = "No se pudo leer o escribir el audio temporal.";
         }
@@ -447,13 +532,14 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
 
     private async void ExportWav()
     {
-        if (result is not { } last || !CanEdit || !canExport) return;
+        if (result is not { } last || !CanEdit || !HasSelectedAudio || !Library.ExportAllowed(last.VoiceId)) return;
+        var epoch = selectionEpoch;
         var dialog = new SaveFileDialog { FileName = "zarek-prueba.wav", DefaultExt = ".wav", Filter = "Audio WAV (*.wav)|*.wav" };
-        if (dialog.ShowDialog() != true) return;
+        if (dialog.ShowDialog() != true || epoch != selectionEpoch || !ReferenceEquals(result, last)) return;
         try
         {
             await File.WriteAllBytesAsync(dialog.FileName, last.Wav, lifetime.Token);
-            State = "WAV exportado";
+            if (epoch == selectionEpoch) State = "WAV exportado";
         }
         catch (OperationCanceledException) when (closing) { }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
@@ -467,15 +553,18 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         defaultVoice = "kokoro.ef_dora";
         defaultEngine = "kokoro";
         Preload = false;
+        EnableLiveFallback = false;
         Fallback = "piper";
         profiles.Clear();
         favorites.Clear();
-        SelectVoice(voices.FirstOrDefault(voice => voice.Id == defaultVoice && voice.Installed)
-            ?? voices.FirstOrDefault(voice => voice.Installed));
+        Library.Selected = null;
+        Library.Section = "installed";
+        Library.Search = "";
+        selectedVoiceId = defaultVoice;
         defaults = new();
         defaultMode = VoiceMode.Auto;
         Apply(new(defaults, defaultMode));
-        Library.Rebuild(voices, Selected?.Id, cuda);
+        Library.Rebuild(voices, defaultVoice, cuda);
         Notify(nameof(DefaultVoiceLabel));
         State = "Ajustes de voz restablecidos";
         Error = "";
@@ -503,8 +592,8 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
 
     internal static string EngineName(string engine) => engine.ToLowerInvariant() switch
     {
-        "kokoro" => "Kokoro ONNX", "piper" => "Piper", "rvc" => "RVC", "original" => "Original",
-        "custom" => "Personalizada", "" => "", _ => engine
+        "kokoro" => "Kokoro ONNX", "piper" => "Piper", "rvc" => "RVC", "qwen3-tts" => "Qwen3-TTS",
+        "original" or "custom" => "Perfil PCM", "" => "", _ => engine
     };
 
     private static string Stage(VoiceEngineStatus status) => status switch
@@ -528,17 +617,19 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         "manifest_invalid" => "Revisa los campos y la versión del manifiesto de la voz.",
         "model_size" => "El archivo excede el tamaño permitido.",
         "model_download" => "La descarga del modelo verificado falló. Revisa la conexión y vuelve a intentar.",
+        "model_probe_failed" => "El paquete se verificó, pero el motor no completó la prueba de inferencia. Comprueba el entorno y la GPU.",
         "model_not_removable" => "La biblioteca permite desinstalar los perfiles que importaste.",
         "catalog_full" => "El catálogo local alcanzó su límite de voces importadas.",
         "engine_missing" => "El motor seleccionado no está instalado.",
         "output_lost" => "No se pudo usar la salida de audio. Revisa los dispositivos de Windows.",
-        "gpu_unavailable" => "Esta instalación ofrece inferencia en CPU.",
+        "gpu_unavailable" => "La GPU solicitada no está disponible para este motor.",
         "empty_text" => "Escribe texto antes de generar audio.",
         "text_too_long" => "El texto es demasiado extenso para una solicitud. Divídelo en varias pruebas.",
         "queue_full" or "busy" => "El motor está ocupado. Espera a que termine la prueba activa.",
         "timeout" => "El motor no respondió dentro del tiempo de espera.",
         "process_exited" => "El proceso de voz se cerró. La siguiente solicitud puede reiniciarlo.",
-        "voice_unknown" => "La voz seleccionada ya no está disponible. Actualiza la biblioteca.",
+        "voice_unknown" or "voice_unavailable" => "La voz seleccionada ya no está disponible. Actualiza la biblioteca.",
+        "voice_mismatch" or "model_identity" => "El motor devolvió una voz o revisión distinta de la solicitada. Se bloqueó la reproducción.",
         _ => "No se pudo completar la operación de voz. Revisa el archivo o vuelve a cargar el catálogo."
     };
 

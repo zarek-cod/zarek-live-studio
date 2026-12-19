@@ -3,7 +3,7 @@ namespace Zarek.Live.Core;
 public sealed record CharacterVoiceEntry(string Id, string Name, string Franchise, string Category, string Status,
     string Locale, string Engine, string Gender, string Description, long Size, string Quality, bool Gpu,
     bool Installed, bool Playable, bool Downloadable, bool ExportAllowed, string BaseVoiceId, string[] Aliases,
-    DateTimeOffset? InstalledAt, string License, string Author, string Version, string Character);
+    DateTimeOffset? InstalledAt, string License, string Author, string Version, string Character, string Source = "");
 
 public sealed record CharacterVoiceMetadata(string Name, string Character, string Franchise, string Category,
     string Author, string License, string Description, bool ExportAllowed);

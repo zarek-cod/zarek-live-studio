@@ -4,7 +4,7 @@ using Zarek.Live.Core;
 
 namespace Zarek.Live.Infrastructure;
 
-public sealed class CharacterVoiceEngine(IVoiceEngine natural, CharacterVoiceLibrary library) : IVoiceEngine
+public sealed class CharacterVoiceEngine(IVoiceEngine natural, CharacterVoiceLibrary library) : IVoiceEngine, IVoiceModelIdentitySource
 {
     public async Task<IReadOnlyList<VoiceProfile>> ListAsync(CancellationToken token)
     {
@@ -26,6 +26,15 @@ public sealed class CharacterVoiceEngine(IVoiceEngine natural, CharacterVoiceLib
     }
 
     public Task<VoiceCapabilities> CapabilitiesAsync(CancellationToken token) => natural.CapabilitiesAsync(token);
+
+    public Task<VoiceModelIdentity?> IdentifyAsync(SpeechRequest request, CancellationToken token)
+    {
+        if (natural is not IVoiceModelIdentitySource source)
+            return Task.FromResult<VoiceModelIdentity?>(null);
+        if (library.IsManaged(request.VoiceId))
+            request = request with { VoiceId = library.Resolve(request.VoiceId, request.BaseVoiceId).Base.Id, BaseVoiceId = "" };
+        return source.IdentifyAsync(request, token);
+    }
 
     public Task LoadAsync(string voiceId, VoiceMode mode, CancellationToken token) =>
         natural.LoadAsync(library.IsManaged(voiceId) ? library.Resolve(voiceId).Base.Id : voiceId, mode, token);

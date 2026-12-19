@@ -40,6 +40,9 @@ try {
   assert.deepEqual(initialized.result.providers, expectCuda ? ["CPU", "CUDA"] : ["CPU"]);
   const voices = (await request("listVoices", {})).result;
   assert.ok(voices.length >= 6);
+  const identity = await request("voiceIdentity", { voiceId: "kokoro.ef_dora", mode: "auto" });
+  assert.equal(identity.ok, true);
+  assert.match(identity.result.revision, /^[a-f0-9]{64}$/);
   proc.stdin.write('{"v":3}\n');
   const error = JSON.parse((await lines.next()).value);
   assert.equal(valid(error), true);
@@ -47,6 +50,9 @@ try {
   const wav = await request("synthesize", { voiceId: "kokoro.ef_dora", mode: "auto", speed: 1, text: "¡Hola, Zarek!" });
   assert.equal(wav.ok, true);
   assert.equal(wav.result.provider, "CPU");
+  assert.equal(wav.result.voiceId, "kokoro.ef_dora");
+  assert.equal(wav.result.model, identity.result.model);
+  assert.equal(wav.result.revision, identity.result.revision);
   assert.equal((await readFile(join(work, wav.id + ".wav"))).subarray(0, 4).toString(), "RIFF");
   const gpu = await request("synthesize", { voiceId: "kokoro.ef_dora", mode: "gpu", speed: 1, text: "¡Hola, Zarek!" });
   if (expectCuda) {

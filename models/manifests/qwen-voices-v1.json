@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "engine": "qwen3-tts",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "license": "Apache-2.0",
+  "language": "Spanish",
+  "assets": {
+    "config.json": { "bytes": 4421, "sha256": "aecd2cc4c1fe9edef1cb7ca7c401685a43879ad43f3f9e883f1c6760b61731e0" },
+    "generation_config.json": { "bytes": 245, "sha256": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa" },
+    "merges.txt": { "bytes": 1671839, "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3" },
+    "model.safetensors": { "bytes": 3833402552, "sha256": "391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522" },
+    "preprocessor_config.json": { "bytes": 127, "sha256": "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119" },
+    "speech_tokenizer/config.json": { "bytes": 2336, "sha256": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167" },
+    "speech_tokenizer/configuration.json": { "bytes": 76, "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd" },
+    "speech_tokenizer/model.safetensors": { "bytes": 682293092, "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258" },
+    "speech_tokenizer/preprocessor_config.json": { "bytes": 234, "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb" },
+    "tokenizer_config.json": { "bytes": 7344, "sha256": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670" },
+    "vocab.json": { "bytes": 2776833, "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910" }
+  },
+  "voices": [
+    {
+      "id": "qwen3.luma", "name": "Luma", "gender": "Femenina", "seed": 13457,
+      "description": "Juvenil, alegre y expresiva.",
+      "instruct": "An original young adult woman from Mexico, with a bright upper-mid register, playful energy and vivid but natural intonation. Give a cheerful greeting, genuine thanks and clear instructions. Speak Mexican Spanish with precise consonants, regular pauses and a light smile."
+    },
+    {
+      "id": "qwen3.dario", "name": "Darío", "gender": "Masculina", "seed": 23561,
+      "description": "Masculina, enérgica y decidida.",
+      "instruct": "An original adult Mexican man with an athletic, clear mid-low voice, firm articulation and a spirited, encouraging tone. Address your gaming team with optimistic confidence and focused, well-timed pauses. Keep the energy controlled and the accent Mexican."
+    },
+    {
+      "id": "qwen3.bastian", "name": "Bastián", "gender": "Masculina", "seed": 33647,
+      "description": "Grave y autoritaria.",
+      "instruct": "An original adult Mexican man, a very deep warm baritone with a steady, authoritative delivery. Use clear measured phrasing, low resonance and clean consonants. Sound like a calm team captain giving decisive instructions in Mexican Spanish."
+    },
+    {
+      "id": "qwen3.elisa", "name": "Elisa", "gender": "Femenina", "seed": 43759,
+      "description": "Femenina, suave y cercana.",
+      "instruct": "An original adult Mexican woman, softly spoken, gentle and intimate, with a relaxed warm mid-range voice. Give subtle emphasis, gentle rises for questions, and clearly heard words at a conversational distance. Speak Mexican Spanish with a delicate but fully voiced sound."
+    },
+    {
+      "id": "qwen3.valeria", "name": "Valeria", "gender": "Femenina", "seed": 53861,
+      "description": "Femenina, enérgica y segura.",
+      "instruct": "An original adult Mexican woman with a grounded clear alto, a punchy energetic delivery and confident timing. Emphasize the team score and action words with quick expressive rises. Sound like an enthusiastic esports host, in Mexican Spanish, at a natural speaking volume."
+    },
+    {
+      "id": "qwen3.noctis", "name": "Noctis", "gender": "Masculina", "seed": 63949,
+      "description": "Oscura, contenida y teatral.",
+      "instruct": "An original adult Mexican man with a low dark resonant voice, controlled air, thoughtful pacing and subtly ominous emphasis. Give the impression of a calculating fictional antagonist. Fully articulate Mexican Spanish; keep the volume stable and the pauses deliberate."
+    },
+    {
+      "id": "qwen3.orion", "name": "Orión", "gender": "Masculina", "seed": 74047,
+      "description": "Narrador épico, cálido y pausado.",
+      "instruct": "An original mature Mexican storyteller with a resonant, rich mid-low narrator timbre. Shape each clause as an unfolding story, with warm dramatic emphasis and measured pauses. Maintain excellent intelligibility in Mexican Spanish and a broad but natural range."
+    },
+    {
+      "id": "qwen3.nico", "name": "Nico", "gender": "Masculina", "seed": 84143,
+      "description": "Cómica, ágil y conversacional.",
+      "instruct": "An original young adult Mexican man with a medium-high agile voice and dry comedic timing. Speak in natural Mexican Spanish with a friendly grin, a tiny beat before the score and a lightly surprised rise on the question. Use human conversational pace."
+    },
+    {
+      "id": "qwen3.tomas", "name": "Tomás", "gender": "Masculina", "seed": 94253,
+      "description": "Tranquila, natural y conversacional.",
+      "instruct": "An original adult Mexican man with a light, soft midrange, close and friendly. Speak conversational Mexican Spanish at an easy pace, with clean pronunciation, understated emphasis and small natural pauses. Sound relaxed and sincere."
+    },
+    {
+      "id": "qwen3.astra", "name": "Astra", "gender": "Femenina", "seed": 104549,
+      "description": "Asistente futurista, precisa y serena.",
+      "instruct": "An original futuristic assistant voiced by an adult woman from Mexico, with a luminous mid-high register, precise consonants and controlled warmth. Deliver scores and instructions in naturally fluent Mexican Spanish. Keep the delivery calm, human and carefully timed."
+    }
+  ]
+}

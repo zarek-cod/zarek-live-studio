@@ -21,27 +21,43 @@ public sealed class VoiceCard(VoiceProfile? voice, CharacterVoiceEntry? entry, b
     public string Name => Entry?.Name ?? Voice!.Name;
     public string Character => Entry?.Character ?? "";
     public string Franchise => Entry?.Franchise ?? "";
-    public string Category => Entry?.Category ?? "natural";
+    public string Category => Entry?.Category ?? Engine switch
+    {
+        "qwen3-tts" => "neural",
+        "rvc" => "rvc",
+        _ => "natural"
+    };
     public string Locale => Entry?.Locale ?? Voice?.Locale ?? "";
     public string Engine => Entry?.Engine ?? Voice?.Engine ?? "";
     public string Gender => Entry?.Gender ?? Voice?.Gender ?? "";
     public string Quality => Entry?.Quality ?? "";
-    public bool Gpu => Entry?.Gpu == true || cuda && Voice is { Engine: "kokoro", Installed: true, HighQuality: true };
+    public bool Gpu => Entry?.Gpu == true || Voice is { Engine: "qwen3-tts", Installed: true } ||
+        Voice is { Installed: true, Providers: { } providers } && providers.Contains("CUDA", StringComparer.Ordinal) ||
+        cuda && Voice is { Engine: "kokoro", Installed: true, HighQuality: true };
     public long Size => Entry?.Size ?? Voice?.Size ?? 0;
     public bool Installed => Entry?.Installed ?? Voice?.Installed == true;
     public bool Playable => Voice?.Installed == true && (Entry?.Playable ?? true);
     public bool Downloadable => Entry?.Downloadable == true && !Installed;
     public bool CanRemove => Entry?.InstalledAt is not null && Id.StartsWith("custom.", StringComparison.Ordinal);
     public string Collection => string.IsNullOrWhiteSpace(Franchise) ? VoiceLibraryViewModel.CategoryName(Category) : Franchise;
-    public string State => Playable ? "Funcional" : Installed ? "Instalada" : VoiceLibraryViewModel.StatusName(Entry?.Status);
+    public string State => Playable ? "Funcional" : Installed ? "Instalada · prueba pendiente" : VoiceLibraryViewModel.StatusName(Entry?.Status);
+    public string Technology => Engine switch
+    {
+        "qwen3-tts" => "Voz neuronal original",
+        "rvc" => Playable ? "Conversión neuronal RVC" : "Candidato RVC",
+        "original" or "custom" => "Perfil PCM",
+        "kokoro" or "piper" => "Voz natural",
+        _ => "Ficha de investigación"
+    };
     public string AccessibleName => $"{Name}, {State}" + (IsFavorite ? ", favorita" : "");
     public string Subtitle => string.Join(" · ", new[] { VoiceViewModel.EngineName(Engine),
         Entry is { BaseVoiceId.Length: 0 } && Locale.Length > 0 ? $"Entrenamiento {Locale}" : Locale,
         Size > 0 ? $"{Size / (1024d * 1024):N1} MiB" : "" }
         .Where(value => !string.IsNullOrWhiteSpace(value)));
     public string QualityLabel => string.IsNullOrWhiteSpace(Quality) ? "Calidad sin evaluar" : Quality;
+    public string Source => Voice?.Source is { Length: > 0 } source ? source : Entry?.Source ?? "";
+    public bool HasSource => Source.Length > 0;
     public string Details => string.Join("\n", new[] { Entry?.Description ?? Voice?.Description,
-        QualityLabel,
         Entry?.License ?? Voice?.License, Entry?.Author, Entry?.Version }.Where(value => !string.IsNullOrWhiteSpace(value)));
     public string FavoriteLabel => IsFavorite ? "Quitar favorita" : "Marcar favorita";
     public bool IsFavorite { get; private set; } = favorite;
@@ -60,15 +76,17 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
 {
     private readonly CharacterVoiceLibrary? library;
     private readonly Func<bool> canManage;
-    private readonly Action<VoiceProfile> selectVoice;
+    private readonly Action<VoiceCard?> selectionChanged;
     private readonly Func<VoiceProfile, CancellationToken, Task> tryVoice;
     private readonly Func<CharacterVoiceEntry, CancellationToken, Task> tryImport;
+    private readonly Func<CancellationToken, Task> unloadEngine;
     private readonly Func<Task> reload;
     private readonly List<VoiceCard> cards = [];
     private readonly HashSet<string> favorites;
     private readonly Dictionary<string, (int Count, double? Latency)> usage = new(StringComparer.Ordinal);
     private readonly ListCollectionView view;
     private VoiceCard? selected;
+    private string section = "installed";
     private string search = "", category = "", franchise = "", locale = "", gender = "", engine = "";
     private string install = "", size = "", gpu = "", quality = "", order = "";
     private string feedback = "", importPath = "", storagePreference;
@@ -78,25 +96,27 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
     private double progress;
     private bool closing;
     private bool refreshing;
+    private bool refreshingItems;
 
     public VoiceLibraryViewModel(CharacterVoiceLibrary? library, string storagePreference, HashSet<string> favorites,
-        Func<bool> canManage, Action<VoiceProfile> selectVoice, Func<VoiceProfile, CancellationToken, Task> tryVoice,
-        Func<CharacterVoiceEntry, CancellationToken, Task> tryImport, Func<Task> reload)
+        Func<bool> canManage, Action<VoiceCard?> selectionChanged, Func<VoiceProfile, CancellationToken, Task> tryVoice,
+        Func<CharacterVoiceEntry, CancellationToken, Task> tryImport, Func<CancellationToken, Task> unloadEngine, Func<Task> reload)
     {
         this.library = library;
         this.storagePreference = storagePreference;
         this.favorites = favorites;
         this.canManage = canManage;
-        this.selectVoice = selectVoice;
+        this.selectionChanged = selectionChanged;
         this.tryVoice = tryVoice;
         this.tryImport = tryImport;
+        this.unloadEngine = unloadEngine;
         this.reload = reload;
         view = new(cards);
         view.Filter = item => item is VoiceCard card && Matches(card);
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(VoiceCard.Collection)));
         view.CustomSort = Comparer<VoiceCard>.Create(Compare);
-        Choose = new(card => selectVoice(card.Voice!), card => Ready && card.Playable);
-        Test = new(card => Run(token => tryVoice(card.Voice!, token)), card => Ready && card.Playable);
+        Choose = new(card => Selected = card, card => !closing && card.Playable && view.Contains(card));
+        Test = new(card => Run(token => tryVoice(card.Voice!, token)), card => Ready && card.Playable && card == Selected);
         Install = new(card => Download([card]), card => Ready && library is not null && card.Downloadable);
         Favorite = new(ToggleFavorite, _ => !closing);
         Remove = new(RemoveSelected, () => Ready && library is not null && Selected?.CanRemove == true);
@@ -129,12 +149,15 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
     public Command Cancel { get; }
     public Command ChangeStorage { get; }
 
+    public Choice<string>[] Sections { get; } =
+        [new("installed", "Voces instaladas"), new("explore", "Explorar personajes"), new("research", "Investigación")];
     public Choice<string>[] Categories { get; } =
     [
         new("", "Todas las voces"), new("installed", "Instaladas"), new("favorite", "Favoritas"),
         new("anime", "Anime"), new("videogames", "Videojuegos"), new("animation", "Personajes animados"),
         new("movies", "Películas"), new("narrators", "Narradores"), new("natural", "Voces naturales"),
-        new("original", "Voces originales"), new("custom", "Personalizadas"), new("other", "Otras voces")
+        new("neural", "Neuronales originales"), new("rvc", "Conversión RVC"),
+        new("original", "Perfiles PCM"), new("custom", "Personalizadas"), new("other", "Otras voces")
     ];
     public Choice<string>[] InstallationFilters { get; } =
         [new("", "Cualquier estado"), new("playable", "Funcionales"), new("installed", "Instaladas"),
@@ -155,13 +178,22 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
     public bool Busy => request is not null;
     public bool HasImport => importCandidate is not null;
     private bool Ready => !Busy && !refreshing && !closing && canManage();
-    public string Summary => $"{view.Count:N0} de {cards.Count:N0} voces · {cards.Count(card => card.Installed):N0} instaladas · {cards.Count(card => card.Playable):N0} funcionales";
+    public string Summary => section switch
+    {
+        "explore" => $"{view.Count:N0} de {cards.Count(card => card.Downloadable):N0} modelos verificados para instalar",
+        "research" => $"{view.Count:N0} de {cards.Count(card => !card.Playable && !card.Downloadable):N0} fichas pendientes",
+        _ => $"{view.Count:N0} de {cards.Count(card => card.Playable):N0} voces reproducibles"
+    };
     public string StoragePreference => storagePreference;
     public string StorageLocation => library?.StorageRoot ?? "";
     public VoiceImportDraft? ImportDraft { get; private set; }
-    public IReadOnlyList<Choice<string>> ImportCategories => Categories.Skip(3).Where(item => item.Value != "natural").ToArray();
+    public IReadOnlyList<Choice<string>> ImportCategories =>
+        Categories.Skip(3).Where(item => item.Value is not ("natural" or "neural" or "rvc")).ToArray();
     public bool HasFeedback => !string.IsNullOrEmpty(Feedback);
-    public string ImportDetails => importCandidate is { } candidate
+    public bool IsNeuralImport => importCandidate?.Engine == "qwen3-tts";
+    public string ImportDetails => IsNeuralImport
+        ? "Qwen3-TTS VoiceDesign · El paquete conserva los nombres y la licencia verificados. Se generará una prueba de Luma antes de habilitar la voz."
+        : importCandidate is { } candidate
         ? string.Join(" · ", new[] { candidate.Locale, $"Voz base {candidate.BaseVoiceId}",
             candidate.ExportAllowed ? "Exportación WAV permitida" : "Exportación WAV restringida" }
             .Where(value => !string.IsNullOrWhiteSpace(value)))
@@ -176,7 +208,30 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
                 Notify(nameof(HasFeedback));
         }
     }
-    public VoiceCard? Selected { get => selected; set { if (Set(ref selected, value)) Remove.Refresh(); } }
+    public VoiceCard? Selected
+    {
+        get => selected;
+        set
+        {
+            if (refreshingItems || ReferenceEquals(selected, value)) return;
+            selected = value;
+            selectionChanged(value);
+            Notify(nameof(Selected));
+            RefreshActions();
+        }
+    }
+    public string Section
+    {
+        get => section;
+        set
+        {
+            if (value is not ("installed" or "explore" or "research") || !Set(ref section, value)) return;
+            Category = "";
+            Franchise = "";
+            Installation = "";
+            RefreshItems();
+        }
+    }
     public string Search { get => search; set => Filter(ref search, value); }
     public string Category { get => category; set => Filter(ref category, value); }
     public string Franchise { get => franchise; set => Filter(ref franchise, value); }
@@ -247,10 +302,7 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
             Notify(nameof(Engines));
             Notify(nameof(Engine));
         }
-        view.Refresh();
-        Notify(nameof(Summary));
-        Selected = view.Cast<VoiceCard>().FirstOrDefault(card => card.Id == retainedId) ?? view.Cast<VoiceCard>().FirstOrDefault();
-        RefreshActions();
+        RefreshItems(retainedId);
     }
 
     public void SetRefreshing(bool value)
@@ -294,7 +346,9 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
         "animation" => "Personajes animados",
         "movies" => "Películas",
         "narrators" => "Narradores",
-        "original" => "Voces originales",
+        "neural" => "Neuronales originales",
+        "rvc" => "Conversión neuronal RVC",
+        "original" => "Perfiles PCM de Zarek",
         "custom" => "Personalizadas",
         "natural" => "Voces naturales",
         _ => "Otras voces"
@@ -327,7 +381,7 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
         var choose = new OpenFileDialog
         {
             Title = "Importar voz",
-            Filter = "Perfiles y modelos aprobados (*.json;*.zip;*.onnx)|*.json;*.zip;*.onnx|Todos los archivos (*.*)|*.*",
+            Filter = "Perfiles y modelos aprobados|*.json;*.zip;*.onnx;*.safetensors|Todos los archivos (*.*)|*.*",
             CheckFileExists = true
         };
         if (choose.ShowDialog() != true) return;
@@ -355,9 +409,15 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
     private void CommitImport()
     {
         if (ImportDraft is not { } draft) return;
-        var metadata = draft.Metadata();
+        var neural = IsNeuralImport;
+        var metadata = neural ? null : draft.Metadata();
         Run(async token =>
         {
+            if (neural)
+            {
+                Feedback = "Verificando el paquete Qwen y generando la prueba local de Luma.";
+                await unloadEngine(token);
+            }
             var voice = await library!.ImportAsync(importPath, metadata, token);
             ClearImport();
             await reload();
@@ -378,6 +438,7 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
     private void NotifyImport()
     {
         Notify(nameof(HasImport));
+        Notify(nameof(IsNeuralImport));
         Notify(nameof(ImportDetails));
         Notify(nameof(ImportDraft));
         RefreshActions();
@@ -479,17 +540,27 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
             RefreshItems();
     }
 
-    private void RefreshItems()
+    private void RefreshItems(string? preferredId = null)
     {
-        var previous = Selected;
-        view.Refresh();
-        Selected = previous is not null && view.Contains(previous) ? previous : view.Cast<VoiceCard>().FirstOrDefault();
+        var retainedId = preferredId ?? Selected?.Id;
+        refreshingItems = true;
+        try { view.Refresh(); }
+        finally { refreshingItems = false; }
+        Selected = view.Cast<VoiceCard>().FirstOrDefault(card => card.Id == retainedId);
+        // A Reset can remove the visual selection even when the card object survives.
+        Notify(nameof(Selected));
         Notify(nameof(Summary));
         RefreshActions();
     }
 
     private bool Matches(VoiceCard card)
     {
+        if (section switch
+            {
+                "explore" => !card.Downloadable,
+                "research" => card.Playable || card.Downloadable,
+                _ => !card.Playable
+            }) return false;
         if (Category == "installed" && !card.Installed || Category == "favorite" && !card.IsFavorite ||
             Category.Length > 0 && Category is not ("installed" or "favorite") &&
             !string.Equals(Category, card.Category, StringComparison.OrdinalIgnoreCase))
@@ -510,7 +581,7 @@ public sealed class VoiceLibraryViewModel : INotifyPropertyChanged
                 "large" => card.Size <= 256L * 1024 * 1024, _ => false
             }) return false;
         if (GpuFilter == "gpu" && !card.Gpu ||
-            GpuFilter == "cpu" && !card.Playable)
+            GpuFilter == "cpu" && (!card.Playable || card.Engine == "qwen3-tts"))
             return false;
         var evaluated = !string.IsNullOrWhiteSpace(card.Quality) &&
             !card.Quality.StartsWith("Sin evaluación", StringComparison.OrdinalIgnoreCase) &&

@@ -22,6 +22,7 @@ public sealed class CharacterVoiceLibrary
     };
     private readonly SemaphoreSlim write = new(1);
     private readonly VerifiedVoiceAssets assets;
+    private readonly QwenPackageImport qwen = new();
     private readonly IReadOnlyList<CharacterVoiceEntry> research;
     private readonly DiagnosticLog log;
     private (CharacterVoiceEntry Entry, VoicePreset Preset)? preview;
@@ -68,12 +69,16 @@ public sealed class CharacterVoiceLibrary
 
     public async Task<CharacterVoiceEntry> InspectAsync(string path, CancellationToken token)
     {
+        if (QwenPackageImport.Matches(path))
+            return await qwen.InspectAsync(path, token).ConfigureAwait(false);
         var (preset, basis) = await ReadSourceAsync(path, token).ConfigureAwait(false);
         return Describe(preset, Identity(preset), basis, installed: false) with { Status = "pendingTest" };
     }
 
     public async Task<CharacterVoiceEntry> PreviewAsync(string path, CancellationToken token)
     {
+        if (QwenPackageImport.Matches(path))
+            return await qwen.PreviewAsync(path, token).ConfigureAwait(false);
         var (preset, basis) = await ReadSourceAsync(path, token).ConfigureAwait(false);
         if (!assets.IsPresent(basis))
             throw new VoiceFailure("preview_requires_base");
@@ -99,6 +104,17 @@ public sealed class CharacterVoiceLibrary
 
     public async Task<CharacterVoiceEntry> ImportAsync(string path, CharacterVoiceMetadata? metadata, CancellationToken token)
     {
+        if (QwenPackageImport.Matches(path))
+        {
+            await write.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                var installed = await qwen.ImportAsync(path, token).ConfigureAwait(false);
+                log.Write("neural_package_imported");
+                return installed;
+            }
+            finally { write.Release(); }
+        }
         var (preset, basis) = await ReadSourceAsync(path, token).ConfigureAwait(false);
         if (metadata is not null)
         {
@@ -308,7 +324,7 @@ public sealed class CharacterVoiceLibrary
         preset.Description, basis.Model.Bytes + basis.Auxiliary.Bytes, "Sin evaluación auditiva", false, installed, installed,
         !installed && basis.Engine == "piper", preset.ExportAllowed, preset.BaseVoiceId, [], date,
         preset.License == basis.License ? basis.License : $"{preset.License} · Base: {basis.License}",
-        preset.Author, "1", preset.Character);
+        preset.Author, "1", preset.Character, basis.Source);
 
     private static IReadOnlyList<CharacterVoiceEntry> ReadCatalog(string path)
     {
@@ -356,7 +372,8 @@ public sealed class CharacterVoiceLibrary
             entries.Add(new(id, name, franchise, "anime", status, locale,
                 Field(candidate, "engine"), "", caption.Length <= 720 ? caption : caption[..720], 0,
                 "Sin evaluación auditiva", false, false, false, false, false, "", aliases, null,
-                Field(candidate, "license"), Field(candidate, "author"), Field(candidate, "engineVersion"), name));
+                Field(candidate, "license"), Field(candidate, "author"), Field(candidate, "engineVersion"), name,
+                Field(candidate, "sourceUrl")));
         }
         return entries;
     }
