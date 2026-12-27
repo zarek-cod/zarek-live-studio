@@ -32,9 +32,10 @@ Equipo Windows 11 x64, Node 26.13.0 y SDK .NET 10.0.405. GPU detectada como NVID
 
 | Comprobación | Estado | Resultado |
 | --- | --- | --- |
-| Compilación Debug y paquete Release | PASS | Cero errores y advertencias del compilador. El paquete incluye la versión 0.2.2-preview del conector. |
+| Compilación Debug y paquete Release | PASS | Cero errores y advertencias del compilador. El EXE Release corresponde al commit `ace297d` e incluye la versión 0.2.2-preview del conector. |
 | Bloqueo de voz en WPF | PASS | `--comments-gate` verificó el aviso de voz pendiente en modo LIVE. El simulador procesó un comentario con la lectura pausada y sin salida de audio. Resultado en `artifacts/reports/goku-live-0.4.1/bloqueo-lectura.json`. |
 | Contrato del conector | PASS | 14 pruebas Node. Incluyen HTTP 200 sin sesión, un solo intento HTTP antes de respetar `Retry-After` y normalización mediante transporte local de prueba. |
+| Regresiones del proyecto en Release | PASS | `scripts/test-voice.ps1 -Configuration Release` pasó 66 pruebas .NET, 14 Node, 11 Python y el contrato IPC de voz. |
 | Comentarios en un LIVE autorizado | BLOCKED | El canal consultado estaba fuera de directo. |
 | Diez WAV, reproducción con Goku, precarga y rendimiento CUDA | BLOCKED | Falta un modelo autorizado. La latencia de 2 s, la VRAM en inferencia y el impacto durante juego quedan sin medir. |
 | Aprobación auditiva | NOT RUN | Pendiente de generar muestras con el modelo aprobado para la prueba. |
