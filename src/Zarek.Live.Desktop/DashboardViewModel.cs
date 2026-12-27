@@ -56,6 +56,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     private bool autoReconnect = true;
     private bool busy;
     private bool closing;
+    private bool disconnecting;
     private bool invalidInput;
     private bool showErrorDetails;
     private CancellationTokenSource? checkCancellation;
@@ -89,6 +90,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<EventRow>? ScrollRequested;
+    internal event Action<ConnectionSnapshot?, IReadOnlyList<LiveEvent>>? EventsReceived;
     public ICollectionView VisibleRows { get; }
     public Command Connect { get; }
     public Command Disconnect { get; }
@@ -249,6 +251,8 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
             };
             if (detail.ExceptionType is { Length: > 0 } type) lines.Add($"Excepción · {type}");
             if (detail.Cause is { Length: > 0 } cause) lines.Add($"Causa · {cause}");
+            if (detail.Cause == "sessionUnavailable")
+                lines.Add("El servidor respondió sin habilitar el acceso anónimo. El intento se detuvo antes de abrir el chat.");
             if (detail.HttpStatus is { } http) lines.Add($"HTTP · {http}");
             if (detail.WebSocketCode is { } ws) lines.Add($"WebSocket · {ws}");
             if (detail.RetryAfterSeconds is { } wait) lines.Add($"Espera indicada · {wait} s");
@@ -292,8 +296,14 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
             check.Cancel();
             return;
         }
-        await controller.StopAsync();
-        Update();
+        disconnecting = true;
+        EventsReceived?.Invoke(null, []);
+        try { await controller.StopAsync(); }
+        finally
+        {
+            disconnecting = false;
+            Update();
+        }
     }
 
     private void StartCheck()
@@ -396,7 +406,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
 
     public void Update()
     {
-        var current = controller.Snapshot;
+        var events = controller.TakeEvents(320, out var current);
         if (state != current)
         {
             state = current;
@@ -419,7 +429,8 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
         }
         Statistics[7].Update($"{(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}");
 
-        var batch = controller.Events.Take(320).Select(Labels.Row).TakeLast(HistoryLimit).ToList();
+        EventsReceived?.Invoke(disconnecting || state.State != LiveState.Connected ? null : state, events);
+        var batch = events.Select(Labels.Row).TakeLast(HistoryLimit).ToList();
         while (rows.Count + batch.Count > HistoryLimit)
             rows.RemoveAt(0);
         foreach (var row in batch)

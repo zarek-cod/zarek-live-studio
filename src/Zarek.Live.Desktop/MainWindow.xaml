@@ -90,6 +90,33 @@
                                 <Button x:Name="ConnectButton" Content="_Conectar" Command="{Binding Connect}" Style="{StaticResource Primary}" Margin="0,0,4,0" />
                                 <Button Content="{Binding StopLabel}" Command="{Binding Disconnect}" Margin="4,0,0,0" />
                             </UniformGrid>
+                            <StackPanel x:Name="LiveCommentsPanel" Margin="0,1,0,10">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DataContext.IsSimulation, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <CheckBox x:Name="ReadLiveComments" Content="Leer prueba simulada con Luma"
+                                    IsChecked="{Binding Enabled, Mode=TwoWay}" ToolTip="Esc pausa la lectura automática" />
+                                <TextBlock x:Name="LiveCommentsStatus" Text="{Binding Status}" TextWrapping="Wrap"
+                                    Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <TextBlock x:Name="LiveVoiceUnavailable" Text="Lectura automática de Goku pendiente. Falta un modelo autorizado."
+                                TextWrapping="Wrap" Foreground="{StaticResource Alert}" Margin="0,1,0,10">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSimulation}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                             <CheckBox Content="Reconexión automática" IsChecked="{Binding AutoReconnect}" IsEnabled="{Binding CanConnect}" />
                             <Grid Margin="0,9,0,0" IsEnabled="{Binding CanConnect}">
                                 <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="68" /></Grid.ColumnDefinitions>

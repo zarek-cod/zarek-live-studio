@@ -179,6 +179,7 @@ test("HTTP 503 retiene la espera en HTTPS y WebSocket y se preserva el error ani
   const messages = [];
   const run = () => runReal(session, AbortSignal.timeout(2500), async msg => { messages.push(msg); });
   await run();
+  assert.equal(transport.mock.callCount(), 1);
   assert.equal(messages.at(-1).code, "unavailable");
   assert.equal(messages.at(-1).retryAfterSeconds, 21);
   assert.equal(messages.at(-1).retryable, true);

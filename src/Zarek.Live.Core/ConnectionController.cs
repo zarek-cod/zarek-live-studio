@@ -4,7 +4,8 @@ public record ConnectionSnapshot(LiveState State = LiveState.Disconnected, bool 
     Origin Origin = Origin.Simulated, int Retries = 0, FaultCode? LastError = null,
     DateTimeOffset? Started = null, DateTimeOffset? Finished = null, int? ProcessId = null,
     string? NodeVersion = null, ConnectionStage Stage = ConnectionStage.Idle,
-    ConnectorDiagnostic? LastDiagnostic = null, string? ConnectorVersion = null, int Attempt = 0, int MaxAttempts = 0);
+    ConnectorDiagnostic? LastDiagnostic = null, string? ConnectorVersion = null, int Attempt = 0, int MaxAttempts = 0,
+    Guid Session = default);
 
 public sealed class ConnectionController(IConnectorProvider provider, TimeProvider? time = null)
 {
@@ -23,6 +24,15 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
         get { lock (gate) return snapshot; }
     }
 
+    public List<LiveEvent> TakeEvents(int max, out ConnectionSnapshot currentSnapshot)
+    {
+        lock (gate)
+        {
+            currentSnapshot = snapshot;
+            return Events.Take(max);
+        }
+    }
+
     public bool Start(string username, Origin origin, ConnectionOptions options)
     {
         if (TikTokUsername.Normalize(username) is not { } normalized)
@@ -37,7 +47,7 @@ public sealed class ConnectionController(IConnectorProvider provider, TimeProvid
             Events.Reset();
             var validated = options.Validated();
             snapshot = new(Active: true, Origin: origin, Stage: ConnectionStage.ValidateUser, Attempt: 1,
-                MaxAttempts: validated.AutoReconnect ? validated.MaxRetries + 1 : 1);
+                MaxAttempts: validated.AutoReconnect ? validated.MaxRetries + 1 : 1, Session: session);
             Transition(LiveState.Connecting);
             var request = new ConnectRequest(session, origin, normalized);
             job = Task.Run(() => RunAsync(request, validated, source));

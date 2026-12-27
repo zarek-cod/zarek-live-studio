@@ -19,6 +19,8 @@ internal static class Program
     public static int Main(string[] args)
     {
         if (args.Length is < 1 or > 2) return 2;
+        bool verifyComments = args.Length == 2 && args[1] == "--comments";
+        bool verifyCommentGate = args.Length == 2 && args[1] == "--comments-gate";
         bool verifyNeural = args.Length == 2 && args[1] == "--neural";
         bool verifyCatalog = verifyNeural || args.Length == 2 && args[1] == "--catalog";
         bool verifyVoice = verifyCatalog || args.Length == 2 && args[1] == "--voice";
@@ -34,12 +36,14 @@ internal static class Program
         var controller = new ConnectionController(new NodeConnector(NodeConnector.LocateScript()));
         var viewModel = new DashboardViewModel(controller, new SettingsStore(temporary.FullName));
         viewModel.Load(new Preferences().Validated(), false);
-        var output = verifyVoice ? new WindowsAudioOutput() : null;
+        var observed = verifyComments || verifyCommentGate ? new CommentAudioOutput() : null;
+        IAudioOutput? output = observed;
+        if (output is null && verifyVoice) output = new WindowsAudioOutput();
         var library = verifyCatalog ? new CharacterVoiceLibrary(temporary.FullName) : null;
-        IVoiceEngine? engine = verifyVoice ? new PythonVoiceEngine() : null;
+        IVoiceEngine? engine = verifyVoice || observed is not null ? new PythonVoiceEngine() : null;
         if (engine is not null && library is not null)
             engine = new CharacterVoiceEngine(engine, library);
-        if (verifyNeural && engine is not null)
+        if ((verifyNeural || verifyComments) && engine is not null)
             engine = VoiceEngineRouter.Create(engine);
         var voice = engine is not null && output is not null
             ? new VoiceViewModel(engine, new SpeechService(engine, output), output, new VoiceSettings(Audio: new(12)), library)
@@ -51,7 +55,9 @@ internal static class Program
             int code = 0;
             try
             {
-                if (voice is null) await Measure(window, controller, viewModel, evidence);
+                if (observed is not null && verifyCommentGate) await VerifyCommentGate(window, controller, viewModel, observed, evidence);
+                else if (observed is not null) await MeasureComments(window, controller, viewModel, observed, evidence);
+                else if (voice is null) await Measure(window, controller, viewModel, evidence);
                 else if (verifyNeural) await MeasureNeural(window, voice, evidence);
                 else if (verifyCatalog) await MeasureCatalog(window, voice, evidence);
                 else await MeasureVoice(window, controller, viewModel, voice, evidence);
@@ -69,6 +75,125 @@ internal static class Program
         };
         try { return app.Run(window); }
         finally { temporary.Delete(true); }
+    }
+
+    private static async Task<CheckBox> CheckCommentControls(MainWindow window, DashboardViewModel model)
+    {
+        var toggle = (CheckBox)window.FindName("ReadLiveComments");
+        var unavailable = (TextBlock)window.FindName("LiveVoiceUnavailable");
+        model.SelectedMode = "TikTok LIVE";
+        await Until(() => unavailable.IsVisible && !toggle.IsVisible);
+        model.SelectedMode = "Simulación local";
+        await Until(() => toggle.IsVisible && !unavailable.IsVisible);
+        if (toggle.IsChecked != false)
+            throw new InvalidOperationException("La lectura del simulador se activó sin intervención.");
+        return toggle;
+    }
+
+    private static async Task VerifyCommentGate(MainWindow window, ConnectionController controller,
+        DashboardViewModel model, CommentAudioOutput audio, string evidence)
+    {
+        await CheckCommentControls(window, model);
+        model.Connect.Execute(null);
+        await Until(() => model.IsConnected);
+        await controller.SimulateAsync(new("comment", 10, 0));
+        await Until(() => model.VisibleRows.Cast<EventRow>().Count(row => row.Category == EventType.Comment) == 1);
+        var status = (TextBlock)window.FindName("LiveCommentsStatus");
+        if (audio.Played != 0 || status.Text != "Lectura pausada")
+            throw new InvalidOperationException("El simulador inició la lectura sin intervención.");
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        window.Closed += (_, _) => closed.SetResult();
+        window.Close();
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(8));
+        await File.WriteAllTextAsync(Path.Combine(evidence, "bloqueo-lectura.json"), JsonSerializer.Serialize(new
+        {
+            liveModeShowsMissingAuthorizedModel = true,
+            receivedSimulatedComments = 1,
+            simulatedSpeechOptIn = true,
+            audioPlayed = 0
+        }, new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    private static async Task MeasureComments(MainWindow window, ConnectionController controller,
+        DashboardViewModel model, CommentAudioOutput audio, string evidence)
+    {
+        var toggle = await CheckCommentControls(window, model);
+        var status = (TextBlock)window.FindName("LiveCommentsStatus");
+        var grid = (DataGrid)window.FindName("EventGrid");
+        grid.IsSynchronizedWithCurrentItem = false;
+        toggle.SetCurrentValue(CheckBox.IsCheckedProperty, true);
+        model.Connect.Execute(null);
+        await Until(() => model.IsConnected);
+        if (toggle.IsChecked != true)
+            throw new InvalidOperationException("La lectura automática no está activada.");
+        var elapsed = Stopwatch.StartNew();
+        await controller.SimulateAsync(new("duplicates", 10, 0));
+        await Until(() => controller.Events.Snapshot.Duplicate == 2);
+        await controller.SimulateAsync(new("gift", 10, 0));
+        await Until(() => controller.Events.Snapshot.Gifts == 1);
+        await Until(() => audio.FirstPlayback.Task.IsCompleted || status.Text.Contains("disponible.", StringComparison.Ordinal),
+            TimeSpan.FromMinutes(3));
+        if (!audio.FirstPlayback.Task.IsCompleted)
+            throw new InvalidOperationException(status.Text);
+        var firstAudioMs = elapsed.Elapsed.TotalMilliseconds;
+        await Until(() => status.Text.EndsWith("· 1 leído", StringComparison.Ordinal), TimeSpan.FromSeconds(20));
+        var (device, wav) = await audio.FirstPlayback.Task;
+        await File.WriteAllBytesAsync(Path.Combine(evidence, "comentario-luma.wav"), wav);
+        var counters = controller.Events.Snapshot;
+        if (grid.SelectedItem is not null || audio.Played != 1 ||
+            counters is not { Comments: 1, Duplicate: 2, Gifts: 1 })
+            throw new InvalidOperationException($"Lecturas: {audio.Played}. Comentarios: {counters.Comments}. " +
+                $"Duplicados: {counters.Duplicate}. Regalos: {counters.Gifts}. Selección: {grid.SelectedItem is not null}.");
+        SaveImage(window, Path.Combine(evidence, "lectura-automatica.png"));
+
+        toggle.SetCurrentValue(CheckBox.IsCheckedProperty, false);
+        await controller.SimulateAsync(new("comment", 10, 1));
+        await Until(() => model.VisibleRows.Cast<EventRow>().Count(row => row.Category == EventType.Comment) == 2);
+        if (status.Text != "Lectura pausada" || audio.Played != 1)
+            throw new InvalidOperationException("Se reprodujo un comentario con la lectura pausada.");
+
+        toggle.SetCurrentValue(CheckBox.IsCheckedProperty, true);
+        await controller.SimulateAsync(new("comment", 10, 2));
+        await Until(() => status.Text.Contains("Preparando comentario simulado", StringComparison.Ordinal));
+        var stop = Stopwatch.StartNew();
+        model.Disconnect.Execute(null);
+        await Until(() => !model.IsConnected);
+        if (audio.Played != 1 || !status.Text.StartsWith("Disponible al conectar", StringComparison.Ordinal))
+            throw new InvalidOperationException("La desconexión no canceló la lectura pendiente.");
+
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        window.Closed += (_, _) => closed.SetResult();
+        window.Close();
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(15));
+        await File.WriteAllTextAsync(Path.Combine(evidence, "lectura-automatica.json"), JsonSerializer.Serialize(new
+        {
+            origin = "Simulado", voice = "qwen3.luma", device, firstPlaybackCompletedMs = firstAudioMs,
+            firstWavBytes = wav.Length, acceptedCommentsPlayed = 1, duplicatesIgnored = 2, giftsIgnored = 1,
+            selectionRequired = false, pauseVerified = true, disconnectVerified = true,
+            disconnectedAndClosedMs = stop.Elapsed.TotalMilliseconds
+        }, new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    private sealed class CommentAudioOutput : IAudioOutput
+    {
+        private readonly WindowsAudioOutput output = new();
+        private int played;
+        public int Played => Volatile.Read(ref played);
+        public TaskCompletionSource<(string Device, byte[] Wav)> FirstPlayback { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public IReadOnlyList<AudioDevice> GetDevices() => output.GetDevices();
+
+        public byte[] Process(byte[] wav, AudioSettings settings, CancellationToken token) =>
+            output.Process(wav, settings, token);
+
+        public async Task<AudioDevice> PlayAsync(byte[] wav, string device, CancellationToken token)
+        {
+            var actual = await output.PlayAsync(wav, device, token);
+            Interlocked.Increment(ref played);
+            FirstPlayback.TrySetResult((actual.Name, wav));
+            return actual;
+        }
     }
 
     private static async Task MeasureNeural(MainWindow window, VoiceViewModel voice, string evidence)
@@ -197,6 +322,7 @@ internal static class Program
     private static async Task MeasureVoice(MainWindow window, ConnectionController controller,
         DashboardViewModel model, VoiceViewModel voice, string evidence)
     {
+        ((CheckBox)window.FindName("ReadLiveComments")).SetCurrentValue(CheckBox.IsCheckedProperty, false);
         model.Connect.Execute(null);
         await Until(() => model.IsConnected);
         using var node = Process.GetProcessById(controller.Snapshot.ProcessId!.Value);

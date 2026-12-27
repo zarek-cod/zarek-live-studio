@@ -71,6 +71,8 @@ export class ConnectionTrace {
   }
 
   private readonly fetch: typeof fetch = async (input, init) => {
+    // The controller owns retries and must observe Retry-After before another request.
+    if (this.blocked) throw new Error("Terminal transport diagnosis");
     this.resetTransport();
     try {
       const response = await globalThis.fetch(input, init);

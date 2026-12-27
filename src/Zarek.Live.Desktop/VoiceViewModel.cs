@@ -379,6 +379,15 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         await operation;
     }
 
+    internal Task<SpeechResult> ReadSimulatedWithLumaAsync(string comment, IProgress<VoiceEngineStatus> progress,
+        CancellationToken token)
+    {
+        const string luma = "qwen3.luma";
+        var audio = Selected?.Id == luma ? CurrentAudio()
+            : profiles.GetValueOrDefault(luma)?.Audio ?? defaults with { Speed = 1, Pitch = 0 };
+        return service.SpeakAsync(new SpeechRequest(comment, luma, audio), true, progress, token);
+    }
+
     private void Start(string value)
     {
         if (Selected is not { } voice || !CanGenerate) return;

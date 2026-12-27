@@ -18,6 +18,10 @@ Ejecuta `scripts/test-voice.ps1 -Configuration Release` para las regresiones ant
 
 El harness WPF `Zarek.Live.Performance.exe <directorio> --catalog` prueba la búsqueda, que una ficha con permisos pendientes tenga sus acciones de modelo inhabilitadas, favoritos y reproducción de una voz original. `--voice` comprueba lectura de un comentario simulado y cancelación. Consulta el [informe de fase](test-reports/phase-03-report.md) y los [benchmarks](test-reports/phase-03-voice-benchmarks.md).
 
+## Hotfix 0.4.1
+
+`--comments-gate` verifica que el modo LIVE muestre el bloqueo de voz y que la simulación permanezca en silencio hasta activar su prueba. Para comprobar recepción real, ejecuta `node tests/manual/probe-live.mjs @usuario_autorizado` mientras alguien envía un comentario nuevo. La prueba ejecuta el conector de solo lectura, termina al recibir el primer comentario y registra únicamente su estado y el contador.
+
 ## Estrategia para las siguientes fases
 
 ## Capas
