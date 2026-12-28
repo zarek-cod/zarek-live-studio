@@ -20,7 +20,9 @@ internal static class Program
     {
         if (args.Length is < 1 or > 2) return 2;
         bool verifyComments = args.Length == 2 && args[1] == "--comments";
+        bool verifyRvcImport = args.Length == 2 && args[1] == "--rvc-import";
         bool verifyCommentGate = args.Length == 2 && args[1] == "--comments-gate";
+        var commentVoice = Environment.GetEnvironmentVariable("ZAREK_RVC_TEST_VOICE") ?? "rvc.saisho-utane";
         bool verifyNeural = args.Length == 2 && args[1] == "--neural";
         bool verifyCatalog = verifyNeural || args.Length == 2 && args[1] == "--catalog";
         bool verifyVoice = verifyCatalog || args.Length == 2 && args[1] == "--voice";
@@ -36,17 +38,18 @@ internal static class Program
         var controller = new ConnectionController(new NodeConnector(NodeConnector.LocateScript()));
         var viewModel = new DashboardViewModel(controller, new SettingsStore(temporary.FullName));
         viewModel.Load(new Preferences().Validated(), false);
-        var observed = verifyComments || verifyCommentGate ? new CommentAudioOutput() : null;
+        var observed = verifyComments || verifyCommentGate || verifyRvcImport ? new CommentAudioOutput() : null;
         IAudioOutput? output = observed;
         if (output is null && verifyVoice) output = new WindowsAudioOutput();
         var library = verifyCatalog ? new CharacterVoiceLibrary(temporary.FullName) : null;
         IVoiceEngine? engine = verifyVoice || observed is not null ? new PythonVoiceEngine() : null;
         if (engine is not null && library is not null)
             engine = new CharacterVoiceEngine(engine, library);
-        if ((verifyNeural || verifyComments) && engine is not null)
+        if ((verifyNeural || verifyComments || verifyRvcImport) && engine is not null)
             engine = VoiceEngineRouter.Create(engine);
         var voice = engine is not null && output is not null
-            ? new VoiceViewModel(engine, new SpeechService(engine, output), output, new VoiceSettings(Audio: new(12)), library)
+            ? new VoiceViewModel(engine, new SpeechService(engine, output), output, new VoiceSettings(Audio: new(12),
+                LiveRvcVoice: verifyComments ? commentVoice : "", LiveRvcEnabled: verifyComments), library)
             : null;
         var window = new MainWindow(viewModel, voice) { Width = 1260, Height = 850 };
         app.MainWindow = window;
@@ -56,7 +59,12 @@ internal static class Program
             try
             {
                 if (observed is not null && verifyCommentGate) await VerifyCommentGate(window, controller, viewModel, observed, evidence);
-                else if (observed is not null) await MeasureComments(window, controller, viewModel, observed, evidence);
+                else if (observed is not null)
+                {
+                    if (verifyRvcImport)
+                        commentVoice = await VerifyRvcImport(window, voice!, evidence);
+                    await MeasureComments(window, controller, viewModel, observed, commentVoice, evidence);
+                }
                 else if (voice is null) await Measure(window, controller, viewModel, evidence);
                 else if (verifyNeural) await MeasureNeural(window, voice, evidence);
                 else if (verifyCatalog) await MeasureCatalog(window, voice, evidence);
@@ -77,56 +85,102 @@ internal static class Program
         finally { temporary.Delete(true); }
     }
 
-    private static async Task<CheckBox> CheckCommentControls(MainWindow window, DashboardViewModel model)
+    private static async Task<string> VerifyRvcImport(MainWindow window, VoiceViewModel voice, string evidence)
     {
-        var toggle = (CheckBox)window.FindName("ReadLiveComments");
-        var unavailable = (TextBlock)window.FindName("LiveVoiceUnavailable");
-        model.SelectedMode = "TikTok LIVE";
-        await Until(() => unavailable.IsVisible && !toggle.IsVisible);
-        model.SelectedMode = "Simulación local";
-        await Until(() => toggle.IsVisible && !unavailable.IsVisible);
-        if (toggle.IsChecked != false)
-            throw new InvalidOperationException("La lectura del simulador se activó sin intervención.");
-        return toggle;
+        var source = Environment.GetEnvironmentVariable("ZAREK_RVC_IMPORT_TEST_FILE");
+        if (string.IsNullOrEmpty(source) || !File.Exists(source))
+            throw new InvalidOperationException("Se requiere un ZIP autorizado de Saisho para la prueba de escritorio.");
+        ((TabItem)window.FindName("VoiceTab")).IsSelected = true;
+        await voice.InitializeAsync();
+        var panel = (VoicePanel)window.FindName("VoiceWorkspace");
+        var command = ((Button)panel.FindName("ImportRvcModel")).Command;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        timer.Tick += (_, _) =>
+        {
+            var dialog = Application.Current.Windows.OfType<RvcImportWindow>().SingleOrDefault();
+            if (dialog is null) return;
+            timer.Stop();
+            ((TextBox)dialog.FindName("ModelPath")).Text = source;
+            ((TextBox)dialog.FindName("VoiceName")).Text = "Saisho Utane · prueba RVC";
+            ((TextBox)dialog.FindName("VoiceLicense")).Text = "CC BY 4.0";
+            ((TextBox)dialog.FindName("Source")).Text = "https://huggingface.co/Saisho-Utane/Saisho-Model-RVC";
+            ((TextBox)dialog.FindName("Authorization")).Text = "Voice model created by Saisho Utane, CC BY 4.0.";
+            ((TextBox)dialog.FindName("IndexRate")).Text = "0.20";
+            ((CheckBox)dialog.FindName("Authorized")).IsChecked = true;
+            ((Button)dialog.FindName("ConfirmImport")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        };
+        timer.Start();
+        if (!command.CanExecute(null))
+            throw new InvalidOperationException("El comando de importación RVC está deshabilitado.");
+        command.Execute(null);
+        await Until(() => !voice.Busy, TimeSpan.FromMinutes(4));
+        if (voice.Selected is not { Engine: "rvc", Installed: true } installed ||
+            !installed.Id.StartsWith("rvc.local.", StringComparison.Ordinal) ||
+            installed.Providers?.Contains("CUDA") != true || !voice.SetLiveRvc.CanExecute(null))
+            throw new InvalidOperationException($"El modelo importado no aparece habilitado. {voice.Error} {voice.Detail}");
+        voice.SetLiveRvc.Execute(null);
+        await File.WriteAllTextAsync(Path.Combine(evidence, "importacion-desktop.json"), JsonSerializer.Serialize(new
+        {
+            installed.Id, installed.Name, installed.Revision, installed.Providers, installed.SampleRate,
+            installed.License, installed = true
+        }, new JsonSerializerOptions { WriteIndented = true }));
+        ((TabControl)window.FindName("Workspaces")).SelectedIndex = 0;
+        return installed.Id;
     }
 
     private static async Task VerifyCommentGate(MainWindow window, ConnectionController controller,
         DashboardViewModel model, CommentAudioOutput audio, string evidence)
     {
-        await CheckCommentControls(window, model);
+        var toggle = (CheckBox)window.FindName("ReadLiveComments");
+        var status = (TextBlock)window.FindName("LiveCommentsStatus");
+        model.SelectedMode = "TikTok LIVE";
+        await Until(() => !toggle.IsEnabled && status.Text.Contains("Selecciona un modelo RVC", StringComparison.Ordinal));
+        if (!model.Connect.CanExecute(null))
+            throw new InvalidOperationException("La conexión depende del modelo de voz.");
+        model.SelectedMode = "Simulación local";
         model.Connect.Execute(null);
         await Until(() => model.IsConnected);
         await controller.SimulateAsync(new("comment", 10, 0));
         await Until(() => model.VisibleRows.Cast<EventRow>().Count(row => row.Category == EventType.Comment) == 1);
-        var status = (TextBlock)window.FindName("LiveCommentsStatus");
-        if (audio.Played != 0 || status.Text != "Lectura pausada")
-            throw new InvalidOperationException("El simulador inició la lectura sin intervención.");
+        if (audio.Played != 0 || toggle.IsChecked == true || toggle.IsEnabled)
+            throw new InvalidOperationException("El simulador inició la lectura sin un modelo elegido.");
         var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         window.Closed += (_, _) => closed.SetResult();
         window.Close();
         await closed.Task.WaitAsync(TimeSpan.FromSeconds(8));
         await File.WriteAllTextAsync(Path.Combine(evidence, "bloqueo-lectura.json"), JsonSerializer.Serialize(new
         {
-            liveModeShowsMissingAuthorizedModel = true,
+            connectorCanStartWithoutVoice = true,
             receivedSimulatedComments = 1,
-            simulatedSpeechOptIn = true,
             audioPlayed = 0
         }, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     private static async Task MeasureComments(MainWindow window, ConnectionController controller,
-        DashboardViewModel model, CommentAudioOutput audio, string evidence)
+        DashboardViewModel model, CommentAudioOutput audio, string voiceId, string evidence)
     {
-        var toggle = await CheckCommentControls(window, model);
+        var toggle = (CheckBox)window.FindName("ReadLiveComments");
         var status = (TextBlock)window.FindName("LiveCommentsStatus");
         var grid = (DataGrid)window.FindName("EventGrid");
         grid.IsSynchronizedWithCurrentItem = false;
-        toggle.SetCurrentValue(CheckBox.IsCheckedProperty, true);
+        var preload = Stopwatch.StartNew();
+        try
+        {
+            await Until(() => status.Text.Contains(" · ", StringComparison.Ordinal) &&
+                !status.Text.Contains("Precargando modelo RVC", StringComparison.Ordinal), TimeSpan.FromSeconds(45));
+        }
+        catch (OperationCanceledException error)
+        {
+            throw new InvalidOperationException($"Precarga sin resultado. {status.Text}", error);
+        }
+        if (!status.Text.Contains("Modelo listo para conectar", StringComparison.Ordinal))
+            throw new InvalidOperationException($"No se pudo precargar. {status.Text}");
+        var preloadMs = preload.Elapsed.TotalMilliseconds;
         model.Connect.Execute(null);
         await Until(() => model.IsConnected);
         if (toggle.IsChecked != true)
             throw new InvalidOperationException("La lectura automática no está activada.");
-        var elapsed = Stopwatch.StartNew();
+        var submitted = Stopwatch.GetTimestamp();
         await controller.SimulateAsync(new("duplicates", 10, 0));
         await Until(() => controller.Events.Snapshot.Duplicate == 2);
         await controller.SimulateAsync(new("gift", 10, 0));
@@ -135,10 +189,10 @@ internal static class Program
             TimeSpan.FromMinutes(3));
         if (!audio.FirstPlayback.Task.IsCompleted)
             throw new InvalidOperationException(status.Text);
-        var firstAudioMs = elapsed.Elapsed.TotalMilliseconds;
+        var firstAudioMs = Stopwatch.GetElapsedTime(submitted).TotalMilliseconds;
         await Until(() => status.Text.EndsWith("· 1 leído", StringComparison.Ordinal), TimeSpan.FromSeconds(20));
         var (device, wav) = await audio.FirstPlayback.Task;
-        await File.WriteAllBytesAsync(Path.Combine(evidence, "comentario-luma.wav"), wav);
+        await File.WriteAllBytesAsync(Path.Combine(evidence, "comentario-rvc.wav"), wav);
         var counters = controller.Events.Snapshot;
         if (grid.SelectedItem is not null || audio.Played != 1 ||
             counters is not { Comments: 1, Duplicate: 2, Gifts: 1 })
@@ -158,27 +212,32 @@ internal static class Program
         var stop = Stopwatch.StartNew();
         model.Disconnect.Execute(null);
         await Until(() => !model.IsConnected);
-        if (audio.Played != 1 || !status.Text.StartsWith("Disponible al conectar", StringComparison.Ordinal))
+        if (audio.Played != 1 || status.Text.Contains("Leyendo comentario", StringComparison.Ordinal))
             throw new InvalidOperationException("La desconexión no canceló la lectura pendiente.");
 
+        await File.WriteAllTextAsync(Path.Combine(evidence, "lectura-automatica.json"), JsonSerializer.Serialize(new
+        {
+            origin = "Simulado", voice = voiceId, device, preloadMs,
+            firstPlaybackStartMs = Stopwatch.GetElapsedTime(submitted, audio.FirstStarted).TotalMilliseconds,
+            firstPlaybackCompletedMs = firstAudioMs,
+            firstWavBytes = wav.Length, acceptedCommentsPlayed = 1, duplicatesIgnored = 2, giftsIgnored = 1,
+            selectionRequired = false, pauseVerified = true, disconnectVerified = true,
+            disconnectMs = stop.Elapsed.TotalMilliseconds
+        }, new JsonSerializerOptions { WriteIndented = true }));
         var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         window.Closed += (_, _) => closed.SetResult();
         window.Close();
-        await closed.Task.WaitAsync(TimeSpan.FromSeconds(15));
-        await File.WriteAllTextAsync(Path.Combine(evidence, "lectura-automatica.json"), JsonSerializer.Serialize(new
-        {
-            origin = "Simulado", voice = "qwen3.luma", device, firstPlaybackCompletedMs = firstAudioMs,
-            firstWavBytes = wav.Length, acceptedCommentsPlayed = 1, duplicatesIgnored = 2, giftsIgnored = 1,
-            selectionRequired = false, pauseVerified = true, disconnectVerified = true,
-            disconnectedAndClosedMs = stop.Elapsed.TotalMilliseconds
-        }, new JsonSerializerOptions { WriteIndented = true }));
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(20));
+        await File.WriteAllTextAsync(Path.Combine(evidence, "cierre-ms.txt"), stop.Elapsed.TotalMilliseconds.ToString("F0"));
     }
 
     private sealed class CommentAudioOutput : IAudioOutput
     {
         private readonly WindowsAudioOutput output = new();
         private int played;
+        private long firstStarted;
         public int Played => Volatile.Read(ref played);
+        public long FirstStarted => Interlocked.Read(ref firstStarted);
         public TaskCompletionSource<(string Device, byte[] Wav)> FirstPlayback { get; } =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -189,6 +248,7 @@ internal static class Program
 
         public async Task<AudioDevice> PlayAsync(byte[] wav, string device, CancellationToken token)
         {
+            Interlocked.CompareExchange(ref firstStarted, Stopwatch.GetTimestamp(), 0);
             var actual = await output.PlayAsync(wav, device, token);
             Interlocked.Increment(ref played);
             FirstPlayback.TrySetResult((actual.Name, wav));

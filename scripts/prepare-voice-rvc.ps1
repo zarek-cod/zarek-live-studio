@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$true)][string]$ValidationWav,
+    [string]$ValidationWav,
     [string]$RvcHome,
     [string]$QwenHome,
     [string]$Python312,
@@ -8,7 +8,8 @@ param(
     [string]$LocalModel,
     [string]$Samples,
     [ValidateSet('cpu','gpu')][string]$Mode = 'cpu',
-    [switch]$WithIndex
+    [switch]$WithIndex,
+    [switch]$RuntimeOnly
 )
 . (Join-Path $PSScriptRoot 'voice-paths.ps1')
 
@@ -25,8 +26,11 @@ if ($homePath -in @($VoiceHome.TrimEnd('\', '/'), $sharedHome, (Join-Path $local
     throw 'RVC requiere un directorio de modelos separado.'
 }
 
-$inputWav = (Resolve-Path -LiteralPath $ValidationWav).Path
-if (-not (Test-Path -LiteralPath $inputWav -PathType Leaf)) { throw 'Indica un WAV PCM local.' }
+if (-not $RuntimeOnly) {
+    if (-not $ValidationWav) { throw 'Indica -ValidationWav o usa -RuntimeOnly.' }
+    $inputWav = (Resolve-Path -LiteralPath $ValidationWav).Path
+    if (-not (Test-Path -LiteralPath $inputWav -PathType Leaf)) { throw 'Indica un WAV PCM local.' }
+}
 $python = Join-Path $homePath '.venv/Scripts/python.exe'
 if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
     $sharedPython = Join-Path $sharedHome '.venv/Scripts/python.exe'
@@ -59,7 +63,13 @@ $bundle = Join-Path $homePath 'bundle'
 $options = @('-I', '-B', $preparation, '--cache', [IO.Path]::GetFullPath($AssetCache), '--output', $bundle)
 if ($LocalModel) { $options += @('--local-model', (Resolve-Path -LiteralPath $LocalModel).Path) }
 if ($WithIndex) { $options += '--with-index' }
+if ($RuntimeOnly) { $options += '--shared-only' }
 Invoke-ZarekTool $python $options
+
+if ($RuntimeOnly) {
+    Write-Output "Runtime RVC preparado en $homePath"
+    return
+}
 
 New-Item -ItemType Directory -Path $samplePath -Force | Out-Null
 $probe = @('-E','-s','-B','-u',$service,'--manifest',$manifest,'--models',$bundle,

@@ -64,6 +64,12 @@ Las lecturas recurren al mismo `SpeechService` y a la misma salida WASAPI que la
 
 En 0.4.1-preview, tanto la interfaz como el consumidor de la cola restringen Luma al simulador. La lectura del simulador requiere activación manual y el panel del LIVE informa que falta el modelo autorizado de Goku. El conector conserva su flujo de eventos por separado. La capa de transporte de `tiklive/core` 0.7.0 detiene solicitudes internas tras un fallo HTTP diagnosticado para que el controlador decida si corresponde reintentar.
 
+## Importación y lectura RVC en 0.4.2-preview
+
+El controlador de conexión mantiene su ciclo independiente. Desktop consume los comentarios aceptados del modo activo desde la cola de lectura. SpeechService conserva una sola reproducción y entrega el texto a un motor base en CPU. El router reutiliza las sesiones del motor base y de RVC. El trabajador convierte el audio con el modelo elegido y le pasa el PCM a WASAPI. La precarga ejecuta una frase corta en silencio. La cola cancela los pendientes al pausar, cambiar de voz o desconectar.
+
+El importador prepara una copia temporal de los archivos locales en un proceso de Python separado. Comprueba el ZIP, el checkpoint, su configuración y el índice opcional. Convierte los pesos y vectores a SafeTensors, valida una inferencia y publica el directorio por cambio de nombre. El trabajador de reproducción vuelve a comprobar sus huellas. [Seguridad de los modelos](security/model-security.md)
+
 ## Diseño previsto para fases posteriores
 
 ## Flujo

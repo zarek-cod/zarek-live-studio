@@ -43,6 +43,83 @@ public sealed class PythonVoiceEngine : IVoiceEngine, IVoiceModelIdentitySource
 
     internal bool Prepared => File.Exists(python) && File.Exists(entry) && File.Exists(manifest);
 
+    internal async Task<RvcImportResult> ImportRvcAsync(string model, string? index, RvcImportOptions options,
+        byte[] validationWav, CancellationToken token)
+    {
+        var importer = Path.Combine(Path.GetDirectoryName(entry)!, "rvc_import.py");
+        if (!Prepared || !File.Exists(importer) || !File.Exists(Path.Combine(models, "bundle.json")))
+            throw new VoiceFailure("rvc_runtime_required");
+        var key = Guid.NewGuid().ToString("N");
+        var stage = Directory.CreateDirectory(Path.Combine(home, "temp", "import-" + key));
+        try
+        {
+            var metadata = Path.Combine(stage.FullName, "metadata.json");
+            var validation = Path.Combine(stage.FullName, "validation.wav");
+            await File.WriteAllBytesAsync(metadata, JsonSerializer.SerializeToUtf8Bytes(options,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web)), token).ConfigureAwait(false);
+            await File.WriteAllBytesAsync(validation, validationWav, token).ConfigureAwait(false);
+            var start = new ProcessStartInfo
+            {
+                FileName = python, WorkingDirectory = stage.FullName, CreateNoWindow = true, UseShellExecute = false,
+                RedirectStandardOutput = true, RedirectStandardError = true
+            };
+            foreach (var argument in new[] { "-E", "-s", "-B", "-u", importer, "--models", models,
+                         "--manifest", manifest, "--model", VoiceModelFiles.LocalPath(model), "--metadata", metadata,
+                         "--validation", validation, "--stage-key", key })
+                start.ArgumentList.Add(argument);
+            if (!string.IsNullOrWhiteSpace(index))
+            {
+                start.ArgumentList.Add("--index");
+                start.ArgumentList.Add(VoiceModelFiles.LocalPath(index));
+            }
+            if (options.Cuda) start.ArgumentList.Add("--cuda");
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+            deadline.CancelAfter(TimeSpan.FromMinutes(4));
+            using var worker = Process.Start(start) ?? throw new VoiceFailure("process_exited");
+            var report = worker.StandardOutput.ReadToEndAsync();
+            var stderr = worker.StandardError.BaseStream.CopyToAsync(Stream.Null);
+            try
+            {
+                await worker.WaitForExitAsync(deadline.Token).ConfigureAwait(false);
+                await stderr.ConfigureAwait(false);
+                using var result = JsonDocument.Parse(await report.ConfigureAwait(false));
+                var root = result.RootElement;
+                if (!root.GetProperty("ok").GetBoolean())
+                    throw new VoiceFailure(StringField(root, "error"));
+                if (worker.ExitCode != 0)
+                    throw new VoiceFailure("rvc_import_invalid");
+                return Decode<RvcImportResult>(root);
+            }
+            catch (OperationCanceledException)
+            {
+                if (!worker.HasExited)
+                {
+                    try { worker.Kill(entireProcessTree: true); }
+                    catch (InvalidOperationException) when (worker.HasExited) { }
+                }
+                await worker.WaitForExitAsync().ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
+                throw new VoiceFailure("timeout");
+            }
+            catch (JsonException) { throw new VoiceFailure("rvc_import_invalid"); }
+        }
+        finally
+        {
+            foreach (var name in new[] { "metadata.json", "validation.wav" })
+                File.Delete(Path.Combine(stage.FullName, name));
+            Directory.Delete(stage.FullName);
+            var interrupted = Path.Combine(models, "imports", "staging-" + key);
+            if (Directory.Exists(interrupted))
+            {
+                VoiceModelFiles.LocalPath(interrupted);
+                foreach (var name in new[] { "input.pth", "input.index", "input.json", "model.safetensors",
+                             "config.json", "retrieval.safetensors", "probe.wav", "voice.json" })
+                    File.Delete(Path.Combine(interrupted, name));
+                Directory.Delete(interrupted);
+            }
+        }
+    }
+
     public async Task<IReadOnlyList<VoiceProfile>> ListAsync(CancellationToken token) =>
         Decode<VoiceProfile[]>(await Call("listVoices", new { }, token).ConfigureAwait(false));
 
@@ -374,7 +451,7 @@ public sealed class PythonVoiceEngine : IVoiceEngine, IVoiceModelIdentitySource
         private async Task DrainErrors()
         {
             try { await child.StandardError.BaseStream.CopyToAsync(Stream.Null, lifetime.Token).ConfigureAwait(false); }
-            catch (Exception error) when (error is IOException or OperationCanceledException) { }
+            catch (Exception error) when (error is IOException or OperationCanceledException or ObjectDisposedException) { }
         }
 
         public async ValueTask DisposeAsync()
@@ -394,14 +471,19 @@ public sealed class PythonVoiceEngine : IVoiceEngine, IVoiceModelIdentitySource
                     {
                         try { child.Kill(entireProcessTree: true); }
                         catch (InvalidOperationException) when (child.HasExited) { }
-                        await child.WaitForExitAsync().ConfigureAwait(false);
+                        try { await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false); }
+                        catch (TimeoutException) { }
                     }
                 }
             }
             finally
             {
                 await lifetime.CancelAsync().ConfigureAwait(false);
-                await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
+                child.StandardInput.Dispose();
+                child.StandardOutput.Dispose();
+                child.StandardError.Dispose();
+                try { await Task.WhenAll(stdout, stderr).WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false); }
+                catch (TimeoutException) { }
                 child.Dispose();
                 lifetime.Dispose();
             }

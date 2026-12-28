@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 0.4.2-preview — Importación local y lectura RVC
+
+- Importa pesos RVC V1/V2, un índice FAISS compatible o un ZIP, registra la procedencia y prueba la inferencia antes de instalar.
+- Permite elegir un modelo RVC instalado para leer comentarios, precargarlo antes de conectar y conservar la salida, el volumen y la velocidad.
+- Mantiene la recepción de eventos independiente de la lectura. Los errores de voz aparecen en el panel.
+
 ## 0.4.1-preview — Goku latino y diagnóstico de LIVE
 
 - En TikTok LIVE, la lectura automática muestra que falta un modelo autorizado de Goku adulto en español latino. La lectura de prueba del simulador requiere activación manual.

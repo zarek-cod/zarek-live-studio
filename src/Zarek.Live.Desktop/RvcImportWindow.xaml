@@ -1,0 +1,54 @@
+<Window x:Class="Zarek.Live.Desktop.RvcImportWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Importar modelo RVC" Width="555" SizeToContent="Height" ResizeMode="NoResize"
+    WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+    Background="{StaticResource Surface}" Foreground="{StaticResource Bright}">
+    <StackPanel Margin="20">
+        <TextBlock Text="Modelo .pth o paquete ZIP" />
+        <DockPanel Margin="0,4,0,9">
+            <Button DockPanel.Dock="Right" Content="Examinar" Click="ChooseModel" Margin="6,0,0,0" />
+            <TextBox x:Name="ModelPath" AutomationProperties.Name="Archivo del modelo" />
+        </DockPanel>
+        <TextBlock Text="Índice .index opcional" />
+        <DockPanel Margin="0,4,0,9">
+            <Button DockPanel.Dock="Right" Content="Examinar" Click="ChooseIndex" Margin="6,0,0,0" />
+            <TextBox x:Name="IndexPath" AutomationProperties.Name="Archivo de índice" />
+        </DockPanel>
+        <UniformGrid Columns="2">
+            <StackPanel Margin="0,0,5,9">
+                <TextBlock Text="Nombre de la voz" />
+                <TextBox x:Name="VoiceName" MaxLength="100" AutomationProperties.Name="Nombre de la voz" />
+            </StackPanel>
+            <StackPanel Margin="5,0,0,9">
+                <TextBlock Text="Licencia o términos de uso" />
+                <TextBox x:Name="VoiceLicense" MaxLength="120" AutomationProperties.Name="Licencia del modelo" />
+            </StackPanel>
+        </UniformGrid>
+        <TextBlock Text="Fuente y revisión" />
+        <TextBox x:Name="Source" MaxLength="512" Margin="0,4,0,9" AutomationProperties.Name="Fuente y revisión del modelo" />
+        <TextBlock Text="Documento o referencia de autorización" />
+        <TextBox x:Name="Authorization" MaxLength="512" Margin="0,4,0,9" AutomationProperties.Name="Referencia de autorización" />
+        <UniformGrid Columns="3" Margin="0,0,0,9">
+            <StackPanel Margin="0,0,5,0">
+                <TextBlock Text="Hablante" />
+                <TextBox x:Name="Speaker" Text="0" MaxLength="4" AutomationProperties.Name="Hablante" />
+            </StackPanel>
+            <StackPanel Margin="5,0">
+                <TextBlock Text="Influencia del índice" />
+                <TextBox x:Name="IndexRate" MaxLength="6" ToolTip="Vacío usa 0,25 si hay índice" AutomationProperties.Name="Influencia del índice" />
+            </StackPanel>
+            <StackPanel Margin="5,0,0,0">
+                <TextBlock Text="Protect" />
+                <TextBox x:Name="Protect" Text="0.33" MaxLength="6" AutomationProperties.Name="Protección de consonantes" />
+            </StackPanel>
+        </UniformGrid>
+        <CheckBox x:Name="Authorized" Content="Tengo autorización para sintetizar y emitir esta voz en directo" Margin="0,0,0,6" />
+        <CheckBox x:Name="ValidateCuda" Content="Validar también en CUDA" IsChecked="True" Margin="0,0,0,8" />
+        <TextBlock x:Name="Feedback" TextWrapping="Wrap" Foreground="{StaticResource Alert}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button IsCancel="True" Content="Cancelar" Margin="0,0,6,0" />
+            <Button x:Name="ConfirmImport" IsDefault="True" Content="Verificar e instalar" Click="Confirm" Style="{StaticResource Primary}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

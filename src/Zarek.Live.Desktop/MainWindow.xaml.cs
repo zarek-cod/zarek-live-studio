@@ -53,7 +53,11 @@ public partial class MainWindow : Window
             Width = 1260;
             Height = 850;
         };
-        Loaded += (_, _) => tick.Start();
+        Loaded += (_, _) =>
+        {
+            comments?.Start();
+            tick.Start();
+        };
     }
 
     private async void WorkspaceSelected(object sender, SelectionChangedEventArgs e)

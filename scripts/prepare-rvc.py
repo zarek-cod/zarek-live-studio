@@ -100,7 +100,7 @@ def tensor_map(torch, state):
     return state
 
 
-def export(cache, output):
+def export(cache, output, shared_only=False):
     def no_network(event, _):
         if event.startswith("socket."):
             raise PermissionError("red deshabilitada durante la conversión de pesos")
@@ -114,9 +114,10 @@ def export(cache, output):
     torch.serialization.clear_safe_globals()
     print(f"PyTorch {torch.__version__} · carga restringida", flush=True)
     output.mkdir(parents=True, exist_ok=True)
-    for source, target in (("saisho.pth", "saisho.safetensors"),
-                           ("hubert/pytorch_model.bin", "hubert/model.safetensors"),
-                           ("rmvpe.pt", "rmvpe.safetensors")):
+    sources = [("hubert/pytorch_model.bin", "hubert/model.safetensors"), ("rmvpe.pt", "rmvpe.safetensors")]
+    if not shared_only:
+        sources.insert(0, ("saisho.pth", "saisho.safetensors"))
+    for source, target in sources:
         path = output / target
         path.parent.mkdir(parents=True, exist_ok=True)
         checkpoint = restricted_checkpoint(torch, cache, source)
@@ -137,8 +138,10 @@ def export(cache, output):
 
 
 def index_bundle(output, indexed):
-    names = ["saisho.safetensors", "saisho.json", "hubert/model.safetensors", "rmvpe.safetensors"]
-    if indexed:
+    names = ["hubert/model.safetensors", "rmvpe.safetensors"]
+    if (output / "saisho.safetensors").is_file() and (output / "saisho.json").is_file():
+        names.extend(("saisho.safetensors", "saisho.json"))
+    if indexed or (output / "saisho.index").is_file() and "saisho.safetensors" in names:
         names.append("saisho.index")
     assets = {}
     for name in names:
@@ -157,11 +160,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--with-index", action="store_true")
     parser.add_argument("--local-model", type=Path, help="checkpoint autorizado de Saisho ya descargado")
+    parser.add_argument("--shared-only", action="store_true", help="prepara ContentVec, RMVPE y el motor, sin descargar una voz")
     parser.add_argument("--convert-only", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     cache, output = args.cache.resolve(), args.output.resolve()
     if args.convert_only:
-        export(cache, output)
+        export(cache, output, args.shared_only)
         return
     if cache == output or cache.is_relative_to(output):
         parser.error("el directorio final debe estar separado de la caché de checkpoints")
@@ -172,17 +176,22 @@ def main():
     upstream = {f"upstream/{name}": (f"{RVC_CODE}/{name}", size, digest)
                 for name, (size, digest) in UPSTREAM.items()}
     for name, (url, size, digest) in (CHECKPOINTS | METADATA | upstream).items():
+        if args.shared_only and name == "saisho.pth":
+            continue
         downloaded = acquire(cache, name, url, size, digest)
         if name not in CHECKPOINTS:
             local = output / name
             local.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(downloaded, local)
-    if args.with_index:
+    if args.with_index and not args.shared_only:
         shutil.copyfile(acquire(cache, "saisho.index", *INDEX), output / "saisho.index")
     environment = {**os.environ, "TORCH_FORCE_WEIGHTS_ONLY_LOAD": "1", "HF_HUB_OFFLINE": "1"}
-    subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "--convert-only",
-                    "--cache", str(cache), "--output", str(output)], check=True, timeout=180, env=environment)
-    index_bundle(output, args.with_index)
+    command = [sys.executable, "-I", str(Path(__file__).resolve()), "--convert-only",
+               "--cache", str(cache), "--output", str(output)]
+    if args.shared_only:
+        command.append("--shared-only")
+    subprocess.run(command, check=True, timeout=180, env=environment)
+    index_bundle(output, args.with_index and not args.shared_only)
 
 
 if __name__ == "__main__":

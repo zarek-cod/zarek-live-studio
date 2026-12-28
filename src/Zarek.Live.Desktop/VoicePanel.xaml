@@ -304,6 +304,9 @@
                             Visibility="{Binding Library.Selected.HasSource, Converter={StaticResource VisibleWhenTrue}, FallbackValue=Collapsed}" />
                         <WrapPanel>
                             <Button x:Name="LibraryImport" Content="Importar voz" Command="{Binding Library.Import}" Style="{StaticResource VoiceAction}" />
+                            <Button x:Name="ImportRvcModel" Content="Importar modelo RVC" Command="{Binding ImportRvc}" Style="{StaticResource VoiceAction}" />
+                            <Button x:Name="UseRvcForLive" Content="Usar en lectura automática" Command="{Binding SetLiveRvc}"
+                                Visibility="{Binding CanUseLiveRvc, Converter={StaticResource VisibleWhenTrue}}" Style="{StaticResource VoiceAction}" />
                             <Button Content="Desinstalar" Command="{Binding Library.Remove}" Style="{StaticResource VoiceAction}"
                                 Visibility="{Binding Library.Selected.CanRemove, Converter={StaticResource VisibleWhenTrue}, FallbackValue=Collapsed}" />
                             <Button Content="Recargar catálogo" Command="{Binding Refresh}" Style="{StaticResource VoiceAction}" />
