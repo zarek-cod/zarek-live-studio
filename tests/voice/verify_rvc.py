@@ -74,15 +74,18 @@ class Worker:
 
 
 def verify(args):
-    settings = {"voiceId": VOICE, "mode": args.mode, "pitch": 0, "indexRate": args.index_rate}
+    settings = {"voiceId": args.voice, "mode": args.mode, "pitch": args.pitch,
+                "indexRate": args.index_rate, "protect": args.protect}
     expected = "CUDA" if args.mode == "gpu" else "CPU"
     results = []
+    worker_usage = {}
     with tempfile.TemporaryDirectory(prefix="rvc-ipc-", dir=args.output) as directory:
         work = Path(directory)
         worker = Worker(args, work)
         try:
-            assert expected in worker.call("initialize")["providers"]
-            profile = next(voice for voice in worker.call("listVoices") if voice["id"] == VOICE)
+            runtime = worker.call("initialize")
+            assert expected in runtime["providers"]
+            profile = next(voice for voice in worker.call("listVoices") if voice["id"] == args.voice)
             assert profile["installed"] and profile["engine"] == "rvc"
             worker.call("convert", settings | {"voiceId": "rvc.uninstalled"}, error="voice_missing")
 
@@ -102,22 +105,32 @@ def verify(args):
                 metrics["roundTripMs"] = round((time.perf_counter() - started) * 1000, 3)
                 metrics["rtf"] = round(metrics["conversionMs"] / (metrics["seconds"] * 1000), 5)
                 assert metrics["provider"] == expected and metrics["engine"] == "rvc"
-                assert metrics["voiceId"] == VOICE and metrics["revision"] == profile["revision"]
+                assert metrics["voiceId"] == args.voice and metrics["revision"] == profile["revision"]
                 output = work / (request + ".wav")
                 with wave.open(str(output), "rb") as wav:
-                    assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (1, 2, 48000)
-                    assert wav.getnframes() / 48000 == metrics["seconds"]
+                    assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (1, 2, profile["sampleRate"])
+                    assert math.isclose(wav.getnframes() / wav.getframerate(), metrics["seconds"], abs_tol=0.001)
                     assert any(wav.readframes(wav.getnframes())), "el WAV no puede estar vacío"
                 assert output.stat().st_size == metrics["bytes"]
                 if iteration == 0:
-                    shutil.copyfile(output, args.output / f"saisho-utane-{expected.lower()}.wav")
+                    name = "saisho-utane" if args.voice == VOICE else "conversion"
+                    shutil.copyfile(output, args.output / f"{name}-{expected.lower()}.wav")
                 results.append(metrics)
             assert worker.call("health")["ready"]
             assert worker.call("getMetrics")["generated"] == args.runs
+            if sys.platform == "win32":
+                query = (f"Get-Process -Id {int(runtime['pid'])} | Select-Object CPU,WorkingSet64,PeakWorkingSet64 | "
+                         "ConvertTo-Json -Compress")
+                usage = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", query],
+                                       capture_output=True, text=True, timeout=10,
+                                       creationflags=subprocess.CREATE_NO_WINDOW, check=True)
+                worker_usage = json.loads(usage.stdout)
         finally:
             worker.close()
     warm = [item["conversionMs"] for item in results[1:]]
-    summary = {"provider": expected, "indexRate": args.index_rate, "cold": results[0], "samples": results,
+    summary = {"voice": args.voice, "provider": expected, "indexRate": args.index_rate, "protect": args.protect,
+               "pitch": args.pitch, "input": args.input.name, "cold": results[0], "samples": results,
+               "workerUsage": worker_usage,
                "warmP50Ms": round(statistics.median(warm), 3),
                "warmP95Ms": sorted(warm)[math.ceil(len(warm) * 0.95) - 1], "warmMaxMs": max(warm)}
     (args.output / f"rvc-{expected.lower()}.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
@@ -133,9 +146,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--mode", choices=("cpu", "gpu"), default="cpu")
     parser.add_argument("--runs", type=int, default=4)
+    parser.add_argument("--voice", default=VOICE)
+    parser.add_argument("--pitch", type=float, default=0)
+    parser.add_argument("--protect", type=float, default=0.33)
     parser.add_argument("--index-rate", type=float, default=0)
     args = parser.parse_args()
-    if not 2 <= args.runs <= 20 or not 0 <= args.index_rate <= 1:
+    if not 2 <= args.runs <= 20 or not 0 <= args.index_rate <= 1 or not 0 <= args.protect <= 0.5 or not -24 <= args.pitch <= 24:
         parser.error("parámetros fuera de límites")
     args.output.mkdir(parents=True, exist_ok=True)
     verify(args)

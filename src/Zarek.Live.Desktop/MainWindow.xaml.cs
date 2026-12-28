@@ -13,6 +13,7 @@ public partial class MainWindow : Window
 {
     private readonly DashboardViewModel viewModel;
     private readonly VoiceViewModel? voice;
+    private readonly LiveCommentReader? comments;
     private readonly DispatcherTimer tick;
     private ScrollViewer? eventScroll;
     private bool closing;
@@ -25,11 +26,19 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = viewModel;
         VoiceTab.IsEnabled = voice is not null;
+        if (voice is null) LiveCommentsPanel.Visibility = Visibility.Collapsed;
         if (voice is not null)
         {
+            comments = new LiveCommentReader(voice);
+            LiveCommentsPanel.DataContext = comments;
+            viewModel.EventsReceived += comments.Receive;
             VoiceWorkspace.DataContext = voice;
             viewModel.CurrentVoiceSettings = voice.Preferences;
-            InputBindings.Add(new KeyBinding(voice.Stop, Key.Escape, ModifierKeys.None));
+            InputBindings.Add(new KeyBinding(new Command(() =>
+            {
+                comments.Enabled = false;
+                if (voice.Stop.CanExecute(null)) voice.Stop.Execute(null);
+            }), Key.Escape, ModifierKeys.None));
         }
         tick = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(60) };
         tick.Tick += (_, _) => viewModel.Update();
@@ -44,7 +53,11 @@ public partial class MainWindow : Window
             Width = 1260;
             Height = 850;
         };
-        Loaded += (_, _) => tick.Start();
+        Loaded += (_, _) =>
+        {
+            comments?.Start();
+            tick.Start();
+        };
     }
 
     private async void WorkspaceSelected(object sender, SelectionChangedEventArgs e)
@@ -92,6 +105,11 @@ public partial class MainWindow : Window
             var bounds = RestoreBounds;
             try
             {
+                if (comments is not null)
+                {
+                    viewModel.EventsReceived -= comments.Receive;
+                    await comments.StopAsync();
+                }
                 if (voice is not null)
                     await voice.DisposeAsync();
             }

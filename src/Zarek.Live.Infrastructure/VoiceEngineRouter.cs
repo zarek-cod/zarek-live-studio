@@ -5,6 +5,12 @@ using Zarek.Live.Core;
 
 namespace Zarek.Live.Infrastructure;
 
+public sealed record RvcImportOptions(string Name, string Source, string License, string Authorization,
+    bool Authorized, bool Cuda, string CheckpointSha256 = "", string IndexSha256 = "", int Speaker = 0,
+    double? IndexRate = null, double Protect = 0.33);
+
+public sealed record RvcImportResult(string Id, string Name, string Revision);
+
 public sealed class VoiceEngineRouter : IVoiceEngine, IVoiceModelIdentitySource
 {
     private const string DefaultRvcBase = "kokoro.ef_dora";
@@ -98,6 +104,25 @@ public sealed class VoiceEngineRouter : IVoiceEngine, IVoiceModelIdentitySource
         finally { switching.Release(); }
     }
 
+    public async Task<RvcImportResult> ImportRvcAsync(string model, string? index, RvcImportOptions options,
+        CancellationToken token)
+    {
+        if (!options.Authorized) throw new VoiceFailure("rvc_rights_required");
+        var backend = Find("rvc.local.")!;
+        await switching.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            var worker = Require(backend);
+            await SwitchToNaturalAsync(token).ConfigureAwait(false);
+            await worker.ReleaseWorkerAsync(token).ConfigureAwait(false);
+            var request = new SpeechRequest("Hola, ¿cómo va la partida? Gracias por acompañarnos.",
+                DefaultRvcBase, new(), VoiceMode.Cpu);
+            var sample = await natural.GenerateAsync(request, token).ConfigureAwait(false);
+            return await worker.ImportRvcAsync(model, index, options, sample.Wav, token).ConfigureAwait(false);
+        }
+        finally { switching.Release(); }
+    }
+
     public async Task<SpeechResult> GenerateAsync(SpeechRequest request, CancellationToken token)
     {
         await switching.WaitAsync(token).ConfigureAwait(false);
@@ -114,14 +139,8 @@ public sealed class VoiceEngineRouter : IVoiceEngine, IVoiceModelIdentitySource
             if (backend.Engine != "rvc")
                 return await worker.GenerateAsync(request, token).ConfigureAwait(false);
 
-            SpeechResult basis;
-            try { basis = await natural.GenerateAsync(RvcBase(request), token).ConfigureAwait(false); }
-            finally
-            {
-                // The base render uses CPU. Drop it before asking the converter for device memory.
-                try { await natural.UnloadAsync(token).ConfigureAwait(false); }
-                catch (VoiceFailure) { }
-            }
+            var basis = await natural.GenerateAsync(RvcBase(request), token).ConfigureAwait(false);
+            naturalActive = true;
             var converted = await worker.ConvertAsync(request, basis.Wav, token).ConfigureAwait(false);
             return converted with
             {
@@ -191,7 +210,7 @@ public sealed class VoiceEngineRouter : IVoiceEngine, IVoiceModelIdentitySource
         VoiceId = request.BaseVoiceId is { Length: > 0 } id &&
             (id.StartsWith("kokoro.", StringComparison.Ordinal) || id.StartsWith("piper.", StringComparison.Ordinal))
             ? id : DefaultRvcBase,
-        Mode = VoiceMode.Auto,
+        Mode = VoiceMode.Cpu,
         Fallback = "",
         BaseVoiceId = ""
     };

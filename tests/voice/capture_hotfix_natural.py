@@ -14,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("service", "manifest", "models", "output"):
         parser.add_argument("--" + name, required=True, type=lambda path: Path(path).resolve())
+    parser.add_argument("--text", default=TEXT)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="zarek-hotfix-voice-", dir=args.output.parent) as directory:
@@ -21,12 +22,12 @@ def main():
         report = {}
         try:
             for identifier, filename in (("kokoro.ef_dora", "kokoro-dora.wav"), ("piper.ald", "piper-ald.wav")):
-                report[identifier] = worker.synthesize(identifier, TEXT, destination=args.output / filename)
+                report[identifier] = worker.synthesize(identifier, args.text, destination=args.output / filename)
         finally:
             worker.close()
         report["workerExited"] = worker.process.poll() is not None
     (args.output.parent / "natural-comparison.json").write_text(
-        json.dumps({"text": TEXT, "results": report}, ensure_ascii=False, indent=2), encoding="utf-8")
+        json.dumps({"text": args.text, "results": report}, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

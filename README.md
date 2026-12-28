@@ -2,7 +2,7 @@
 
 Lector de comentarios y eventos de TikTok LIVE para Windows. Proyecto local, modular y orientado a baja latencia. La síntesis de voz debe poder funcionar sin cuotas de caracteres ni servicios de pago obligatorios.
 
-**Estado:** Fase 03 en revisión con el hotfix `0.3.1-preview`. Biblioteca local con Kokoro y Piper, diseño de voces mediante Qwen3-TTS y conversión RVC con un modelo autorizado. [Informe del hotfix](docs/test-reports/phase-03-voice-quality-hotfix.md)
+**Estado de `0.4.2-preview`**. Importa modelos RVC autorizados, los valida localmente y permite elegirlos para la lectura automática. La aceptación de Goku y la comprobación con un LIVE activo siguen pendientes. [Guía de importación y lectura](docs/user-guide/live-comments.md)
 
 ## Alcance
 - Conexión a TikTok LIVE mediante un conector compatible y autorizado, con reconexión y diagnóstico.
@@ -16,7 +16,7 @@ Fuera de alcance: overlays, avatares, minijuegos, chatbot conversacional, otras 
 
 ## Primeros pasos
 
-En Windows 11 x64 instala .NET 10 Desktop Runtime, Python 3.12 x64 y Node 26 LTS x64. Ejecuta `scripts/prepare-voice.ps1` para preparar Kokoro y Piper. Abre `artifacts/builds/0.3.1-preview/Zarek.Live.Desktop.exe` y selecciona **Biblioteca de voces**. [Guía rápida y preparación de motores neuronales](docs/user-guide/phase-03-hotfix-quickstart.md)
+En Windows 11 x64 instala .NET 10 Desktop Runtime y Node 26 LTS x64. Abre `artifacts/builds/0.4.2-preview/Zarek.Live.Desktop.exe`. La recepción de comentarios se puede probar desde **TikTok LIVE** y el modelo se instala desde **Biblioteca de voces → Importar modelo RVC**. [Preparación del entorno RVC](docs/user-guide/live-comments.md#preparar-el-motor)
 
 ## Documentación
 - `docs/ARCHITECTURE.md`: componentes, límites, contratos y seguridad.

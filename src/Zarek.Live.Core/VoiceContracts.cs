@@ -31,7 +31,7 @@ public sealed record VoiceSettings(string Engine = "kokoro", string Voice = "kok
     AudioSettings? Audio = null, VoiceMode Mode = VoiceMode.Auto, bool Preload = false,
     string Fallback = "piper", string[]? Favorites = null,
     Dictionary<string, CharacterVoiceSettings>? CharacterProfiles = null, string CharacterStorage = "",
-    bool EnableLiveFallback = false, string SelectedVoice = "")
+    bool EnableLiveFallback = false, string SelectedVoice = "", string LiveRvcVoice = "", bool LiveRvcEnabled = false)
 {
     public VoiceSettings Validated() => this with
     {
@@ -44,8 +44,13 @@ public sealed record VoiceSettings(string Engine = "kokoro", string Voice = "kok
             .Distinct(StringComparer.Ordinal).Take(512).ToArray(),
         CharacterProfiles = ValidateProfiles(CharacterProfiles),
         CharacterStorage = CharacterStorage is { Length: <= 512 } ? CharacterStorage : "",
-        SelectedVoice = SelectedVoice is { Length: <= 80 } ? SelectedVoice : ""
+        SelectedVoice = SelectedVoice is { Length: <= 80 } ? SelectedVoice : "",
+        LiveRvcVoice = IsRvcId(LiveRvcVoice) ? LiveRvcVoice : "",
+        LiveRvcEnabled = LiveRvcEnabled && IsRvcId(LiveRvcVoice)
     };
+
+    private static bool IsRvcId(string? value) =>
+        value is { Length: > 4 and <= 80 } && value.StartsWith("rvc.", StringComparison.Ordinal);
 
     private static Dictionary<string, CharacterVoiceSettings>? ValidateProfiles(Dictionary<string, CharacterVoiceSettings>? profiles)
     {

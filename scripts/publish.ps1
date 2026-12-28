@@ -2,7 +2,8 @@
 Push-Location -LiteralPath $ProjectRoot
 try {
     & (Join-Path $PSScriptRoot 'build.ps1') -Configuration Release
-    $destination = Join-Path $ProjectRoot 'artifacts/builds/0.3.1-preview'
+    [xml]$buildProperties = Get-Content -LiteralPath 'Directory.Build.props'
+    $destination = Join-Path $ProjectRoot "artifacts/builds/$($buildProperties.Project.PropertyGroup.Version)"
     Invoke-ZarekTool 'dotnet.exe' @('publish', 'src/Zarek.Live.Desktop', '-c', 'Release',
         '-r', 'win-x64', '--self-contained', 'false', '--no-restore', '-o', $destination)
     $connector = Join-Path $destination 'connector'
@@ -26,8 +27,8 @@ try {
         'scripts/install-voice-models.ps1','scripts/prepare-voice-cuda.ps1',
         'scripts/prepare-rvc.py','scripts/register-neural-voice-homes.ps1' -Destination $voiceScripts
     Copy-Item -Path 'scripts/prepare-voice-*.ps1' -Destination $voiceScripts -Force
-    Copy-Item -LiteralPath 'docs/user-guide/phase-03-hotfix-quickstart.md' -Destination (Join-Path $destination 'INSTRUCCIONES.md') -Force
-    $guides = @('docs/user-guide/anime-voice-library.md', 'docs/user-guide/importing-voices.md',
+    Copy-Item -LiteralPath 'docs/user-guide/live-comments.md' -Destination (Join-Path $destination 'INSTRUCCIONES.md') -Force
+    $guides = @('docs/user-guide/phase-03-hotfix-quickstart.md', 'docs/user-guide/anime-voice-library.md', 'docs/user-guide/importing-voices.md',
         'docs/user-guide/voice-configuration.md')
     Copy-Item -LiteralPath $guides -Destination $destination -Force
     Copy-Item -LiteralPath 'docs/licenses/NAudio-2.4.0.txt' -Destination $destination -Force

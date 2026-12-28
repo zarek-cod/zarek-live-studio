@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import stat
 import sys
 import time
@@ -21,6 +22,8 @@ CHUNK_SAMPLES = 12 * SOURCE_RATE
 CONTEXT = SOURCE_RATE // 4
 OVERLAP = SOURCE_RATE // 50
 RATES = (32000, 40000, 48000)
+IMPORT_ID = re.compile(r"[0-9a-f]{32}")
+IMPORT_FILES = {"model.safetensors", "config.json", "retrieval.safetensors"}
 
 
 def object_pairs(pairs):
@@ -64,6 +67,48 @@ class Bundle:
                 raise ValueError("perfil RVC inválido")
             self.voices[voice_id] = voice
         self.verified = {}
+        imports = root / "imports"
+        if imports.is_dir() and not imports.is_symlink() and not (
+            getattr(imports.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        ):
+            for folder in sorted(imports.iterdir())[:128]:
+                if not IMPORT_ID.fullmatch(folder.name):
+                    continue
+                try:
+                    record = read_json(local_file(root, f"imports/{folder.name}/voice.json"))
+                    self.register_import(f"imports/{folder.name}", folder.name, record)
+                except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                    continue
+
+    def register_import(self, prefix, identifier, record):
+        voice, files, providers = record["voice"], record["assets"], record["providers"]
+        if (record["version"] != 1 or not isinstance(files, dict)
+                or not {"model.safetensors", "config.json"} <= files.keys() <= IMPORT_FILES
+                or not isinstance(providers, list) or not 1 <= len(providers) <= 2
+                or any(provider not in ("CPU", "CUDA") for provider in providers)
+                or voice["sampleRate"] not in RATES):
+            raise ValueError("registro de voz RVC inválido")
+        for asset in files.values():
+            if (type(asset["bytes"]) is not int or not 0 < asset["bytes"] <= 400_000_000
+                    or not SHA256.fullmatch(asset["sha256"])):
+                raise ValueError("huella de voz RVC inválida")
+        registered = {**voice, "id": f"rvc.local.{identifier}", "engine": "rvc",
+                      "model": prefix + "/model.safetensors", "config": prefix + "/config.json"}
+        if "retrieval.safetensors" in files:
+            registered["retrieval"] = prefix + "/retrieval.safetensors"
+        elif registered.get("indexRate", 0) != 0:
+            raise ValueError("el perfil requiere un índice")
+        for key, low, high in (("indexRate", 0, 1), ("protect", 0, 0.5)):
+            value = registered[key]
+            if type(value) not in (int, float) or not low <= value <= high:
+                raise ValueError("parámetros de conversión fuera de límites")
+        if not isinstance(registered.get("name"), str) or not 1 <= len(registered["name"]) <= 100:
+            raise ValueError("nombre de voz importada inválido")
+        self.assets.update({prefix + "/" + name: info for name, info in files.items()})
+        registered["importedProviders"] = providers
+        registered["verifiedRevision"] = record.get("verifiedRevision")
+        self.voices[registered["id"]] = registered
+        return registered
 
     def require(self, name):
         asset = self.assets[name]
@@ -85,7 +130,9 @@ class Bundle:
 
     def identity_assets(self, voice):
         keys = (voice["model"], voice["config"], "hubert/model.safetensors", "rmvpe.safetensors")
-        return keys + ("saisho.index",) if "saisho.index" in self.assets else keys
+        if retrieval := voice.get("retrieval"):
+            return keys + (retrieval,)
+        return keys + ("saisho.index",) if voice["id"] == "rvc.saisho-utane" and "saisho.index" in self.assets else keys
 
     def verify_voice(self, voice):
         for name in self.identity_assets(voice):
@@ -93,6 +140,8 @@ class Bundle:
 
     def identity(self, voice):
         fingerprint = [voice["id"], *(self.assets[name]["sha256"] for name in self.identity_assets(voice))]
+        if "importedProviders" in voice:
+            fingerprint.extend(str(voice[name]) for name in ("indexRate", "protect"))
         return {"model": voice["model"], "revision": hashlib.sha256(":".join(fingerprint).encode("ascii")).hexdigest()}
 
     def proof(self, name):
@@ -106,8 +155,11 @@ class Bundle:
         proof = self.proof("verified-voices.json")
         gpu_proof = self.proof("verified-gpu-voices.json") if cuda_available else {}
         for voice in self.voices.values():
+            if any(name not in self.assets for name in self.identity_assets(voice)):
+                continue
             identity = self.identity(voice)
-            approved = proof.get(voice["id"]) == identity["revision"]
+            imported = "importedProviders" in voice
+            approved = (voice.get("verifiedRevision") if imported else proof.get(voice["id"])) == identity["revision"]
             if approved:
                 try:
                     self.verify_voice(voice)
@@ -117,8 +169,10 @@ class Bundle:
             providers = ["CPU"] if approved else []
             if approved and gpu_proof.get(voice["id"]) == identity["revision"]:
                 providers.append("CUDA")
+            if imported:
+                providers = [item for item in voice["importedProviders"] if item == "CPU" or cuda_available] if approved else []
             yield {**voice, **identity, "sha256": metadata["sha256"], "size": metadata["bytes"],
-                   "highQuality": False, "installed": approved, "providers": providers}
+                   "highQuality": False, "installed": bool(providers), "providers": providers}
 
     def upstream(self):
         for name, (size, digest) in UPSTREAM.items():
@@ -160,7 +214,6 @@ def rvc_config(voice, path):
 
 class Converter:
     def __init__(self, bundle):
-        import importlib.util
         import numpy as np
         import torch
         from safetensors.torch import load_file
@@ -182,9 +235,6 @@ class Converter:
         self.content_classes = HubertConfig, HubertModel
         self.load_file = load_file
         self.resample_poly = resample_poly
-        if "saisho.index" in bundle.assets and importlib.util.find_spec("faiss") is not None:
-            import faiss
-            faiss.omp_set_num_threads(2)
 
     def unload(self):
         self.extractor = self.generator = self.pitch = self.index = None
@@ -195,6 +245,8 @@ class Converter:
     def load(self, voice, mode, index_rate=0, stop=None):
         self.check_cancelled(stop)
         self.bundle.verify_voice(voice)
+        if mode == "auto":
+            mode = "gpu" if "CUDA" in voice.get("importedProviders", []) and self.torch.cuda.is_available() else "cpu"
         use_index = index_rate > 0
         key = (voice["id"], self.bundle.identity(voice)["revision"], mode, use_index)
         if self.loaded == key:
@@ -260,6 +312,11 @@ class Converter:
             raise VoiceFault("cancelled")
 
     def load_index(self, voice):
+        if retrieval := voice.get("retrieval"):
+            from rvc_retrieval import open_vectors
+            from safetensors.numpy import load_file
+            return open_vectors(self.bundle.require(retrieval), 256 if self.version == "v1" else 768,
+                                self.np, load_file)
         if voice["id"] != "rvc.saisho-utane" or "saisho.index" not in self.bundle.assets:
             raise VoiceFault("index_unavailable")
         import faiss
@@ -286,7 +343,10 @@ class Converter:
             if self.index is not None:
                 index, vectors = self.index
                 distances, indices = index.search(features[0].cpu().numpy(), 8)
-                if (indices < 0).any() or (indices >= len(vectors)).any():
+                if (indices < 0).any() and hasattr(index, "nprobe"):
+                    index.nprobe = min(index.nlist, 32)
+                    distances, indices = index.search(features[0].cpu().numpy(), 8)
+                if (indices < 0).any() or (indices >= len(vectors)).any() or not np.isfinite(distances).all():
                     raise VoiceFault("index_invalid")
                 weights = np.square(1 / np.maximum(distances, 1e-8))
                 retrieved = (vectors[indices] * (weights / weights.sum(1, keepdims=True))[:, :, None]).sum(1)
@@ -305,7 +365,7 @@ class Converter:
                 coarse = np.rint(np.clip((scaled - minimum) * 254 / (maximum - minimum) + 1, 1, 255))
                 continuous = torch.from_numpy(f0[None].astype(np.float32)).to(self.device)
                 pitch_bins = torch.from_numpy(coarse[None].astype(np.int64)).to(self.device)
-                if self.index is not None:
+                if self.index is not None and protect < 0.5:
                     gate = torch.where(continuous[..., None] > 0, 1.0, protect)
                     features = torch.lerp(original.repeat_interleave(2, dim=1)[:, :frames], features, gate)
                 generated = self.generator.infer(features, length, pitch_bins, continuous, speaker)[0]

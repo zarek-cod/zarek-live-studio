@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Windows;
 using Microsoft.Win32;
 using Zarek.Live.Core;
 using Zarek.Live.Infrastructure;
@@ -26,6 +27,7 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
     private VoiceProfile? selected;
     private string? selectedCardId;
     private string selectedVoiceId;
+    private string liveRvcId;
     private long selectionEpoch;
     private string defaultVoice;
     private string defaultEngine;
@@ -69,6 +71,8 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         var settings = (preferences ?? new()).Validated();
         defaultVoice = settings.Voice;
         selectedVoiceId = settings.SelectedVoice;
+        liveRvcId = settings.LiveRvcVoice;
+        LiveRvcEnabled = settings.LiveRvcEnabled;
         defaultEngine = settings.Engine;
         defaults = settings.Audio!;
         defaultMode = settings.Mode;
@@ -89,6 +93,8 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         Reset = new(ResetSettings, () => CanEdit);
         SaveProfile = new(StoreProfile, () => CanEdit && Selected is not null);
         SetDefault = new(MakeDefault, () => CanEdit && Selected is not null);
+        ImportRvc = new(PickRvc, () => CanEdit && engine is VoiceEngineRouter);
+        SetLiveRvc = new(SelectLiveRvc, () => CanEdit && CanUseLiveRvc);
         CompareBase = new(StartBase, () => CanGenerate && CanChooseBase && ActiveBase is not null);
         Library = new(library, settings.CharacterStorage, favorites, () => !Busy && !closing, SelectVoice,
             TryVoiceAsync, PreviewImportAsync, engine.UnloadAsync, () => LoadAsync());
@@ -96,6 +102,7 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    internal event Action? LiveVoiceChanged;
     public VoiceLibraryViewModel Library { get; }
     public Command Generate { get; }
     public Command Stop { get; }
@@ -106,6 +113,8 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
     public Command Reset { get; }
     public Command SaveProfile { get; }
     public Command SetDefault { get; }
+    public Command ImportRvc { get; }
+    public Command SetLiveRvc { get; }
     public Command CompareBase { get; }
     public Choice<string>[] BackupEngines { get; } =
         [new("", "Sin respaldo"), new("kokoro", "Kokoro ONNX"), new("piper", "Piper")];
@@ -129,6 +138,10 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         current.Id == audio.VoiceId && current.Engine == audio.Engine;
     private bool CanExport() => CanEdit && HasSelectedAudio && Selected is { } voice && Library.ExportAllowed(voice.Id);
     public bool CanChooseBase => Selected?.Engine is "original" or "custom" or "rvc";
+    public bool CanUseLiveRvc => Selected is { Engine: "rvc", Installed: true };
+    internal string LiveRvcId => liveRvcId;
+    internal bool LiveRvcEnabled { get; set; }
+    internal string LiveRvcLabel => voices.FirstOrDefault(item => item.Id == liveRvcId)?.Name ?? liveRvcId;
     public string State { get => state; private set => Set(ref state, value); }
     public string Detail { get => detail; private set => Set(ref detail, value); }
     public string Error { get => error; private set => Set(ref error, value); }
@@ -204,6 +217,8 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
 
     public VoiceSettings Preferences()
     {
+        if (Selected is not null && Selected.Id == liveRvcId)
+            profiles[liveRvcId] = CurrentProfile();
         if (Selected?.Id == defaultVoice)
         {
             defaults = CurrentAudio();
@@ -212,7 +227,8 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
                 profiles[defaultVoice] = CurrentProfile();
         }
         return new(defaultEngine, defaultVoice, defaults, defaultMode, Preload, Fallback,
-            favorites.ToArray(), profiles, Library.StoragePreference, EnableLiveFallback, selectedVoiceId);
+            favorites.ToArray(), profiles, Library.StoragePreference, EnableLiveFallback, selectedVoiceId,
+            liveRvcId, LiveRvcEnabled);
     }
 
     private AudioSettings CurrentAudio() => new(Volume, Speed, Pitch, preferredDevice, Normalize);
@@ -240,6 +256,7 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
             var caps = await engine.CapabilitiesAsync(lifetime.Token);
             var loaded = await engine.ListAsync(lifetime.Token);
             voices = loaded;
+            LiveVoiceChanged?.Invoke();
             highQuality = caps.HighQuality;
             cuda = caps.Providers.Any(provider => provider is "CUDA" or "CUDAExecutionProvider");
             BaseVoiceOptions = [new("", "Voz base del perfil"), .. loaded
@@ -293,7 +310,9 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
             ? [new Choice<VoiceMode>(VoiceMode.Auto, "Automático · CUDA")]
             : new List<Choice<VoiceMode>>
         {
-            new(VoiceMode.Auto, "Automático · CPU"), new(VoiceMode.Cpu, "CPU"), new(VoiceMode.Gaming, "Gaming · CPU limitado")
+            new(VoiceMode.Auto, Selected is { Engine: "rvc", Providers: { } providers } &&
+                providers.Contains("CUDA", StringComparer.Ordinal) ? "Automático" : "Automático · CPU"),
+            new(VoiceMode.Cpu, "CPU"), new(VoiceMode.Gaming, "Gaming · CPU limitado")
         };
         var ready = SupportsFp32(Selected, BaseVoice);
         if (highQuality && ready) options.Add(new(VoiceMode.Quality, "Alta calidad · Kokoro FP32"));
@@ -332,6 +351,8 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         active?.Cancel();
         ClearAudio();
         Error = "";
+        if (selected?.Id == liveRvcId && liveRvcId.Length > 0)
+            profiles[liveRvcId] = CurrentProfile();
         if (selected?.Id == defaultVoice)
         {
             defaults = CurrentAudio();
@@ -347,6 +368,7 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         Notify(nameof(ActiveVoice));
         Notify(nameof(SelectionDetails));
         Notify(nameof(CanChooseBase));
+        Notify(nameof(CanUseLiveRvc));
         Changed();
     }
 
@@ -369,6 +391,34 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         State = "Voz predeterminada guardada";
     }
 
+    private void SelectLiveRvc()
+    {
+        if (Selected is not { Engine: "rvc", Installed: true } voice) return;
+        StoreProfile();
+        liveRvcId = voice.Id;
+        LiveRvcEnabled = true;
+        LiveVoiceChanged?.Invoke();
+        State = "Modelo RVC asignado a la lectura automática";
+    }
+
+    private void PickRvc()
+    {
+        if (engine is not VoiceEngineRouter router) return;
+        var dialog = new RvcImportWindow { Owner = Application.Current?.MainWindow };
+        if (dialog.ShowDialog() != true || dialog.Options is not { } options) return;
+        operation = Run(async token =>
+        {
+            State = "Verificando el modelo RVC y generando audio de prueba";
+            var installed = await router.ImportRvcAsync(dialog.ModelFile, dialog.IndexFile, options, token);
+            Library.Section = "installed";
+            Library.Search = "";
+            await LoadAsync();
+            var card = Library.Items.Cast<VoiceCard>().FirstOrDefault(item => item.Id == installed.Id);
+            if (card is not null) Library.Selected = card;
+            Detail = $"Modelo importado · {installed.Name}";
+        }, lifetime.Token);
+    }
+
     public async Task SpeakCommentAsync(string comment, bool live = false)
     {
         await InitializeAsync();
@@ -378,6 +428,21 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         operation = SynthesizeAsync(voice, comment, CurrentProfile(), backup, rememberAudio: true, lifetime.Token);
         await operation;
     }
+
+    private SpeechRequest LiveRvcRequest(string text)
+    {
+        if (liveRvcId.Length == 0) throw new VoiceFailure("voice_unknown");
+        var profile = Selected?.Id == liveRvcId ? CurrentProfile() :
+            profiles.GetValueOrDefault(liveRvcId) ?? new(defaults, VoiceMode.Auto);
+        var mode = profile.Mode == VoiceMode.Quality ? VoiceMode.Auto : profile.Mode;
+        return new(text, liveRvcId, profile.Audio, mode, BaseVoiceId: profile.BaseVoiceId);
+    }
+
+    internal Task<SpeechResult> ReadLiveRvcAsync(string comment, IProgress<VoiceEngineStatus> progress,
+        CancellationToken token) => service.SpeakAsync(LiveRvcRequest(comment), true, progress, token);
+
+    internal Task WarmLiveRvcAsync(CancellationToken token) =>
+        service.SpeakAsync(LiveRvcRequest("Hola, equipo."), false, null, token);
 
     private void Start(string value)
     {
@@ -554,6 +619,9 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
         defaultEngine = "kokoro";
         Preload = false;
         EnableLiveFallback = false;
+        liveRvcId = "";
+        LiveRvcEnabled = false;
+        LiveVoiceChanged?.Invoke();
         Fallback = "piper";
         profiles.Clear();
         favorites.Clear();
@@ -574,7 +642,8 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
     {
         Notify(nameof(Busy));
         Notify(nameof(CanEdit));
-        foreach (var command in new[] { Generate, Stop, Repeat, Export, Reset, Refresh, RefreshDevices, SaveProfile, SetDefault, CompareBase })
+        foreach (var command in new[] { Generate, Stop, Repeat, Export, Reset, Refresh, RefreshDevices, SaveProfile,
+                     SetDefault, CompareBase, ImportRvc, SetLiveRvc })
             command.Refresh();
         Library.RefreshActions();
     }
@@ -610,7 +679,13 @@ public sealed class VoiceViewModel : INotifyPropertyChanged, IAsyncDisposable
     internal static string Message(string code) => code switch
     {
         "python_missing" or "service_missing" => "Prepara el entorno y los modelos con scripts/prepare-voice.ps1.",
-        "model_missing" or "preview_requires_base" => "Instala primero el modelo de la voz base para escuchar la prueba.",
+        "model_missing" or "preview_requires_base" => "Comprueba que el modelo seleccionado y su voz base estén instalados.",
+        "rvc_runtime_required" => "Prepara el entorno RVC con scripts/prepare-voice-rvc.ps1.",
+        "rvc_rights_required" => "Indica la fuente, la licencia y la autorización de la voz.",
+        "rvc_import_invalid" or "model_invalid" => "El modelo RVC, su configuración o el índice es incompatible.",
+        "index_unavailable" => "El índice no está disponible. Comprueba el archivo y el entorno FAISS.",
+        "index_invalid" => "El índice RVC no devolvió vecinos compatibles con el modelo.",
+        "voice_missing" => "El modelo de voz seleccionado no está disponible.",
         "model_corrupt" or "model_path" or "model_integrity" => "La comprobación de integridad del modelo falló.",
         "model_not_verified" or "model_format_blocked" => "El formato o el modelo carece de verificación para importarlo.",
         "archive_invalid" => "El ZIP debe contener solo voice.json en la raíz.",

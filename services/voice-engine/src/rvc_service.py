@@ -81,7 +81,7 @@ class Server:
         elif op == "listVoices":
             self.reply(identity, list(self.bundle.profiles(self.cuda_available)))
         elif op == "listEngines":
-            self.reply(identity, [{"id": "rvc", "available": any(v["installed"] for v in self.bundle.profiles())}])
+            self.reply(identity, [{"id": "rvc", "available": any(v["installed"] for v in self.bundle.profiles(self.cuda_available))}])
         elif op == "getMetrics":
             with self.lock:
                 self.reply(identity, {"generated": self.complete, "failed": self.failed})
@@ -112,19 +112,19 @@ class Server:
                 result = {"ready": True}
             else:
                 voice = self.bundle.voice(args["voiceId"])
-                if not any(v["id"] == voice["id"] and v["installed"] for v in self.bundle.profiles()):
+                if not any(v["id"] == voice["id"] and v["installed"] for v in self.bundle.profiles(self.cuda_available)):
                     raise VoiceFault("voice_missing")
                 if op == "voiceIdentity":
                     self.bundle.verify_voice(voice)
                     result = self.bundle.identity(voice)
                 elif op == "loadVoice":
-                    result = {"loadMs": self.converter.load(voice, args["mode"], stop=stop), "ready": True}
+                    result = {"loadMs": self.converter.load(voice, args["mode"], voice.get("indexRate", 0), stop), "ready": True}
                 else:
                     if os.path.lexists(temporary) or os.path.lexists(final):
                         raise VoiceFault("audio_path")
                     result = self.converter.convert(voice, args["mode"], self.output / (identity + ".input.wav"),
-                                                    temporary, args["pitch"], args.get("indexRate", 0),
-                                                    args.get("protect", 0.33), stop)
+                                                    temporary, args["pitch"], args.get("indexRate", voice.get("indexRate", 0)),
+                                                    args.get("protect", voice.get("protect", 0.33)), stop)
                     if stop.is_set():
                         raise VoiceFault("cancelled")
                     os.replace(temporary, final)
@@ -238,7 +238,8 @@ def main():
     args = parser.parse_args()
     if not -24 <= args.pitch <= 24 or not 0 <= args.index_rate <= 1:
         parser.error("parámetros RVC fuera de límites")
-    os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", RVC_CUDA_GRAPH="0", TORCH_FORCE_WEIGHTS_ONLY_LOAD="1")
+    os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", RVC_CUDA_GRAPH="0",
+                      TORCH_FORCE_WEIGHTS_ONLY_LOAD="1", OPENBLAS_NUM_THREADS="2")
     sys.addaudithook(disallow_network)
     logging.basicConfig(stream=sys.stderr, format="%(levelname)s %(message)s", level=logging.WARNING)
     args.output = verified_directory(args.output)
